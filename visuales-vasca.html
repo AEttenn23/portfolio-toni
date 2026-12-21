@@ -4,12 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Pieza estilo videoclip con música propia y pack de loops para VJ, hecha por Toni Díaz Plaza con After Effects y TouchDesigner.">
+<meta name="description" content="Visual reactivo al audio y pack de loops para VJ, hecho por Toni Díaz Plaza con After Effects y TouchDesigner.">
 <link rel="canonical" href="https://roturoto.es/visuales-vasca.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Roturoto">
 <meta property="og:title" content="Visuales · Vasca — Toni Díaz Plaza">
-<meta property="og:description" content="Pieza estilo videoclip con música propia y pack de loops para VJ, hecha por Toni Díaz Plaza con After Effects y TouchDesigner.">
+<meta property="og:description" content="Visual reactivo al audio y pack de loops para VJ, hecho por Toni Díaz Plaza con After Effects y TouchDesigner.">
 <meta property="og:url" content="https://roturoto.es/visuales-vasca.html">
 <meta property="og:image" content="https://roturoto.es/assets/mixed/og_portada.jpg">
 <meta property="og:image:width" content="1200">
@@ -110,18 +110,19 @@
   .vj .fs-close { position: absolute; top: clamp(10px, 2vw, 18px); right: clamp(10px, 2vw, 18px); z-index: 5; display: none; place-items: center; width: 40px; height: 40px; border: 0; background: rgba(10,10,11,.6); color: #ece6da; font: inherit; font-size: 18px; cursor: pointer; }
   .vj .stage.fake-fs .fs-close { display: grid; }
 
-  .hero-media .sound {
-    position: absolute; top: 28px; right: 28px; z-index: 2;
-    font: 700 13px var(--type); letter-spacing: .08em; text-transform: uppercase;
-    background: var(--red); color: #fff; border: 0; padding: 10px 14px; cursor: pointer;
-    rotate: 2deg; box-shadow: 0 6px 14px -6px rgba(28,26,23,.6);
-    transition: transform .15s cubic-bezier(0.23,1,0.32,1), opacity .2s;
-  }
-  .hero-media .sound:active { transform: scale(.97); }
-  .hero-media .sound[hidden] { display: none; }
   .hero-media { width: min(calc(100% - 48px), calc((100svh - 140px) * 16 / 9 + 28px)); margin: 112px auto 0; }
   @media (max-width: 560px) { .hero-media { width: calc(100% - 32px); } }
   .case-hero + .chapter { padding-top: 48px; }
+  .chapter > .hero-media { margin-top: 0; width: min(100%, calc((100svh - 140px) * 16 / 9 + 28px)); }
+  .parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px; margin-top: 30px; }
+  .parts button { font: 700 14px/1.2 var(--type); letter-spacing: .04em; border: 0; padding: 12px 16px; background: var(--paper-2); color: var(--ink); cursor: pointer; transition: transform .15s cubic-bezier(0.23,1,0.32,1); }
+  .parts button:nth-child(1) { rotate: -1deg; }
+  .parts button:nth-child(2) { rotate: .8deg; }
+  .parts button:active { transform: scale(.97); }
+  .parts button:focus-visible { outline: 2px solid var(--on-bg); outline-offset: 3px; }
+  .parts button.on { background: var(--red); color: #fff; }
+  .vj .ch .name { display: block; margin-top: 2px; font: 700 13px/1.2 var(--type); color: var(--ink); overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .vj .ch .name { font-size: 11px; } }
   .keys { margin-top: 18px; font: 13px/1.6 var(--type); color: rgba(236,229,211,.7); }
   .keys kbd { font: 700 12px var(--type); border: 0; padding: 0 5px; background: var(--paper-2); color: var(--ink); }
 
@@ -154,42 +155,49 @@
 <div class="case-hero">
   <h1 lang="es">Visuales</h1><h1 lang="en">Visuals</h1>
   <p class="sub">
-    <span lang="es">Pieza estilo videoclip con música propia y pack de loops para VJ · After Effects y TouchDesigner</span>
-    <span lang="en">Music-video style piece with my own music and a pack of VJ loops · After Effects and TouchDesigner</span>
+    <span lang="es">Visual reactivo al audio y pack de loops para VJ · After Effects y TouchDesigner</span>
+    <span lang="en">Audio-reactive visual and a pack of VJ loops · After Effects and TouchDesigner</span>
   </p>
-  <div class="labels" lang="es"><span>Composición</span><span>Edición</span><span>Música</span></div>
-  <div class="labels" lang="en"><span>Compositing</span><span>Editing</span><span>Music</span></div>
+  <div class="labels" lang="es"><span>Composición</span><span>Edición</span><span>Reactivo al audio</span></div>
+  <div class="labels" lang="en"><span>Compositing</span><span>Editing</span><span>Audio-reactive</span></div>
 </div>
 
 
 
-<!-- 1 -->
-<section class="chapter">
-  <header><h2 lang="es">Clips distintos</h2><h2 lang="en">Different clips</h2>
-    <span class="aside" lang="es">toca un clip para fijarlo</span><span class="aside" lang="en">tap a clip to pin it</span></header>
-  <figure class="monitor"><span class="pin tl"></span><span class="pin tr y"></span>
-    <div class="vj" data-mixer="v1"></div>
+<!-- demo · enlace directo: visuales-vasca.html#directo -->
+<section class="chapter" id="directo">
+  <header><h2 lang="es">Reactivo al audio</h2><h2 lang="en">Audio-reactive</h2>
+    <span class="aside" lang="es">dale al play, con sonido</span><span class="aside" lang="en">press play, sound on</span></header>
+  <figure class="hero-media torn">
+    <span class="tape tl"></span><span class="pin tr y"></span>
+    <video id="demo" controls preload="none" playsinline poster="assets/visuales/video/poster_directo.jpg" data-light="assets/visuales/video/vasca_directo_movil.mp4" data-full="assets/visuales/video/vasca_directo.mp4"></video>
+    <figcaption class="cap"><span lang="es">visual reactivo · TouchDesigner</span><span lang="en">audio-reactive visual · TouchDesigner</span></figcaption>
+  </figure>
+  <div class="parts" id="parts">
+    <button type="button" data-t="0"><span lang="es">▶ Primera parte · 0:00</span><span lang="en">▶ Part one · 0:00</span></button>
+    <button type="button" data-t="25.4"><span lang="es">▶ Segunda parte · 0:25</span><span lang="en">▶ Part two · 0:25</span></button>
+  </div>
+</section>
+
+<!-- primera parte de la demo -->
+<section class="chapter" id="parte-1">
+  <header><h2 lang="es">Primera parte</h2><h2 lang="en">Part one</h2>
+    <span class="aside" lang="es">un vídeo, tres filtros</span><span class="aside" lang="en">one video, three looks</span></header>
+  <figure class="monitor"><span class="pin tc"></span>
+    <div class="vj" data-mixer="v2"></div>
   </figure>
 </section>
 
-<!-- 2 -->
-<section class="chapter">
-  <header><h2 lang="es">Un vídeo, varios filtros</h2><h2 lang="en">One video, several looks</h2>
-    <span class="aside" lang="es">sincronizados al fotograma</span><span class="aside" lang="en">synced to the frame</span></header>
-  <figure class="monitor"><span class="pin tc"></span>
-    <div class="vj" data-mixer="v2"></div>
+<!-- segunda parte de la demo -->
+<section class="chapter" id="parte-2">
+  <header><h2 lang="es">Segunda parte</h2><h2 lang="en">Part two</h2>
+    <span class="aside" lang="es">entran cinco clips distintos</span><span class="aside" lang="en">five different clips come in</span></header>
+  <figure class="monitor"><span class="pin tl"></span><span class="pin tr y"></span>
+    <div class="vj" data-mixer="v1"></div>
   </figure>
   <p class="keys" lang="es">Atajos: <kbd>1</kbd>–<kbd>5</kbd> fijar clip · <kbd>0</kbd> aleatorio · <kbd>F</kbd> pantalla completa</p>
   <p class="keys" lang="en">Shortcuts: <kbd>1</kbd>–<kbd>5</kbd> pin clip · <kbd>0</kbd> random · <kbd>F</kbd> fullscreen</p>
 </section>
-
-
-<figure class="hero-media torn">
-  <span class="tape tl"></span><span class="pin tr b"></span>
-  <video id="pieza" controls loop preload="metadata" playsinline poster="assets/visuales/video/poster_pieza.jpg" data-light="assets/visuales/video/visuales_pieza_movil.mp4" data-full="assets/visuales/video/visuales_pieza.mp4"></video>
-  <button class="sound press" id="sound" type="button" hidden><span lang="es">🔊 activar sonido</span><span lang="en">🔊 sound on</span></button>
-  <figcaption class="cap"><span lang="es">la pieza · estilo videoclip · música mía</span><span lang="en">the piece · music-video style · music by me</span></figcaption>
-</figure>
 
 <a class="next torn-top" href="leafblade.html">
   <span class="k"><span lang="es">siguiente proyecto →</span><span lang="en">next project →</span></span>
@@ -203,19 +211,21 @@
 (() => {
   const BASE = 'assets/visuales/loops/';
   const PROPOSALS = {
-    v1: { srcs: ['cara video.mp4', 'caras.mp4', 'fondo.mp4', 'sombra.mp4', 'playa.mp4'] },
+    v1: { srcs: ['cara video.mp4', 'caras.mp4', 'fondo.mp4', 'sombra.mp4', 'playa.mp4'],
+      names: [['Cara', 'Face'], ['Caras', 'Faces'], ['Fondo', 'Background'], ['Sombra', 'Shadow'], ['Playa', 'Beach']] },
     v2: {
       sync: true,
       minCut: 150, maxCut: 600,
       // de vez en cuando frena: uno de cada seis cortes aguanta bastante más
       holdChance: 1 / 6, minHold: 1500, maxHold: 3000,
       srcs: ['v2/vasca 1.mp4', 'v2/vasca2.mp4', 'v2/vasca3.mp4'],
+      names: [['Vasca 1', 'Vasca 1'], ['Vasca 2', 'Vasca 2'], ['Vasca 3', 'Vasca 3']],
     },
   };
   const SOFT_DRIFT = 0.03, HARD_DRIFT = 1;
   const t = (es, en) => document.documentElement.lang === 'en' ? en : es;
 
-  // En móviles, las versiones ligeras (también para la pieza del final)
+  // En móviles, las versiones ligeras (también para la demo)
   const LIGHT = matchMedia('(hover: none), (pointer: coarse)').matches;
   document.querySelectorAll('video[data-full]').forEach(v => { v.src = LIGHT ? v.dataset.light : v.dataset.full; });
   // Un móvil no decodifica tres vídeos a la vez: solo corre el visible y, al cortar, sigue en el punto donde iba el anterior
@@ -298,7 +308,7 @@
       <button class="btn" data-el="fs" type="button"></button>
     </div>`;
 
-  function createMixer(section, { srcs, sync = false, follow = false, minCut = 500, maxCut = 4000, holdChance = 0, minHold = 0, maxHold = 0 }) {
+  function createMixer(section, { srcs, names, sync = false, follow = false, minCut = 500, maxCut = 4000, holdChance = 0, minHold = 0, maxHold = 0 }) {
     section.insertAdjacentHTML('beforeend', TEMPLATE);
     const el = name => section.querySelector(`[data-el="${name}"]`);
     const stage = section.querySelector('.stage');
@@ -331,10 +341,10 @@
       const b = document.createElement('button');
       b.className = 'ch cut loading'; b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-label', `Clip ${pad(i + 1)}`);
+      b.setAttribute('aria-label', `Clip ${pad(i + 1)}: ${names[i][0]}`);
       b.innerHTML = `<div class="tally"></div><canvas></canvas>
         <div class="fill"></div><span class="pct">0 %</span><span class="badge">SOLO</span>
-        <div class="meta"><span class="n">${pad(i + 1)}</span></div>`;
+        <div class="meta"><span class="n">${pad(i + 1)}</span><span class="name"><span lang="es">${names[i][0]}</span><span lang="en">${names[i][1]}</span></span></div>`;
       tearOut(b, 12);
       b.addEventListener('click', () => pin(i));
       deck.appendChild(b);
@@ -497,7 +507,7 @@
       }
       const ms = now - t0;
       ui.tc.textContent = `${pad(Math.floor(ms / 60000))}:${pad(Math.floor(ms / 1000) % 60)}:${pad(Math.floor(ms / 40) % 25)}`;
-      if (frame++ % 2 === 0) vids.forEach((_, k) => drawThumb(k));
+      if (LIGHT || frame++ % 2 === 0) vids.forEach((_, k) => drawThumb(k));
       if (sync && frame % 15 === 0) syncVideos();
     }
 
@@ -619,34 +629,21 @@
   });
 })();
 
-// La pieza está al final: arranca al llegar a ella, con sonido si el navegador lo deja
-// (si no, en silencio, y el sonido entra con el primer toque o tecla, o con el botón),
-// y se para al salir de pantalla para no sonar encima de los loops.
+// La demo arranca a mano, se para al salir de pantalla y los botones saltan a cada parte
 (() => {
-  const v = document.getElementById('pieza'), btn = document.getElementById('sound');
-  const events = ['pointerdown', 'keydown', 'touchend'];
-  const unmute = () => {
-    v.muted = false;
-    v.play().catch(() => {});
-    btn.hidden = true;
-    events.forEach(ev => document.removeEventListener(ev, unmute, true));
-  };
-  const start = () => {
-    v.muted = false;
-    v.play().catch(() => {
-      v.muted = true;
-      v.play().catch(() => {});
-      btn.hidden = false;
-      events.forEach(ev => document.addEventListener(ev, unmute, true));
-    });
-  };
-  btn.addEventListener('click', unmute);
-  let started = false;
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { if (!started) { started = true; start(); } else v.play().catch(() => {}); }
-    else if (!v.paused) v.pause();
-  }, { threshold: .5 }).observe(v);
-  v.addEventListener('volumechange', () => { if (!v.muted) btn.hidden = true; });
+  const demo = document.getElementById('demo');
+  const btns = [...document.querySelectorAll('#parts button')];
+  const second = Number(btns[1].dataset.t);
+  const mark = () => btns.forEach((b, i) => b.classList.toggle('on', !demo.paused && (demo.currentTime >= second ? 1 : 0) === i));
+  btns.forEach(b => b.addEventListener('click', () => {
+    const go = () => { demo.currentTime = Number(b.dataset.t); };
+    if (demo.readyState >= 1) go(); else demo.addEventListener('loadedmetadata', go, { once: true });
+    demo.play().catch(() => {});
+    const r = demo.getBoundingClientRect();
+    if (r.top < 0) demo.scrollIntoView({ block: 'center' });
+  }));
+  ['play', 'pause', 'timeupdate', 'seeked'].forEach(n => demo.addEventListener(n, mark));
+  new IntersectionObserver(es => { if (!es[es.length - 1].isIntersecting) demo.pause(); }).observe(demo);
 })();
 </script>
 </body>
