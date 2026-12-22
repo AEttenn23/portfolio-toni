@@ -36,46 +36,30 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <style>
-#puerta{position:fixed;inset:0;z-index:50}#puerta .co{position:absolute;inset:0;display:flex}#puerta .co i{flex:1;background:#000;margin-right:-1px;transform-origin:50% 100%;transition:transform .75s var(--q);transition-delay:var(--d)}
-#puerta .c{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(26px,4vh,44px);transition:opacity .18s}
-#puerta .tt{font-size:clamp(50px,12vw,190px)}
-#onda{display:flex;align-items:center;gap:clamp(1.5px,.3vw,4px);width:min(86vw,760px);height:clamp(56px,9vh,84px)}#onda i{flex:1;height:2px;background:var(--li);transition:height .5s cubic-bezier(.2,2.4,.4,1),background .1s}#onda i.y{height:calc(6% + var(--h)*94%);background:var(--txt)}#onda i.y.u{background:var(--ice);height:100%}
-#puerta .f{width:min(86vw,760px);display:flex;justify-content:space-between}#puerta .av{position:absolute;left:var(--g);right:var(--g);bottom:calc(22px + var(--sb));text-align:center}
-#puerta .f{min-height:44px;align-items:center}#abre{min-height:44px;font-size:15px;color:var(--txt)}#abre::before{content:"";position:fixed;inset:0}#abre{outline:none}#abre[hidden]{display:none}.lista #onda i.y{animation:late .476s ease-out infinite;animation-delay:calc(var(--h)*-.05s)}@keyframes late{0%{transform:scaleY(1.25)}100%{transform:scaleY(.62)}}
-.dentro #puerta{pointer-events:none}.dentro #puerta .c{opacity:0}.dentro #puerta .co i{transform:scaleY(0)}
+#puerta{position:fixed;inset:0;z-index:50;overflow:hidden;background:#000;transition:background .1s .45s}#cal{position:absolute;inset:0;width:100%;height:100%}
+#puerta .tt{position:absolute;left:0;right:0;top:27%;translate:0 -50%;text-align:center;font-size:clamp(50px,12vw,190px);transition:opacity .25s}#puerta .tt>span{margin:0}
+#pct{position:absolute;left:0;top:0;font:500 clamp(22px,2.6vw,34px)/1 var(--mo);letter-spacing:-.05em}#puerta .av{position:absolute;left:var(--g);right:var(--g);bottom:calc(18px + var(--sb));text-align:center;text-shadow:0 0 8px #000,0 0 2px #000}
+.dentro #puerta{pointer-events:none;background:transparent}.dentro #puerta>:not(#cal){opacity:0}.dentro #cal{transform:scale(7);opacity:0;transition:transform 1.05s cubic-bezier(.55,0,.8,.45),opacity .6s .45s}
 </style>
-<div id="puerta"><div class="co" aria-hidden="true"></div><div class="c">
-  <div class="tt" data-t aria-label="Rotu Roto"><span style="--e:0">Rotu Roto</span></div>
-  <div id="onda" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"></div>
-  <div class="f m"><span class="dim">Cargando visuales</span><span id="pct">0 %</span></div>
-  <button class="m" id="abre" hidden>Toca para entrar</button>
+<div id="puerta"><canvas id="cal" aria-hidden="true"></canvas>
+  <div class="tt" data-t aria-label="Rotu Roto"><span>Rotu Roto</span></div>
+  <div id="barra" class="sr" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"></div><span id="pct" aria-hidden="true">0</span>
   <p class="av m dim">Hay luces que parpadean fuerte</p>
-</div></div>
-</div></div>
+</div>
 
 <style>
-header{position:fixed;z-index:20;inset:0 0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) var(--g) 0;display:grid;grid-template-columns:repeat(3,1fr) auto auto auto;column-gap:34px;align-items:center;pointer-events:none;transition:color .2s,opacity .3s}
-header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(#000 45%,transparent);opacity:0;transition:opacity .3s;z-index:-1}.fuera:not(.osc):not(.azul) header::before{opacity:1}
-header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:start}header a:last-child{justify-self:end}header a:hover,.lk:hover{color:var(--a)}.osc header{color:#000}.osc header a:hover{color:#000}
+header{position:fixed;z-index:20;inset:0 0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) var(--g) 0;display:grid;grid-template-columns:repeat(3,1fr) auto auto;column-gap:34px;align-items:center;pointer-events:none;transition:color .2s,opacity .3s}
+header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(#000 45%,transparent);opacity:0;transition:opacity .3s;z-index:-1}.fuera header::before{opacity:1}
+header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:start}header a:last-child{justify-self:end}header a:hover,.lk:hover{color:var(--a)}
 .lk{min-height:44px;font:400 12.5px/1.3 var(--mo);letter-spacing:-.02em;text-align:left;display:inline-flex;align-items:center;gap:10px;cursor:pointer;justify-self:start}
-#play,#bM{pointer-events:auto;min-height:40px;display:inline-flex;align-items:center;gap:8px;letter-spacing:inherit}#play:hover,#bM:hover{color:var(--a)}.osc #play:hover{color:#000}#esp{width:18px;height:12px}#play[aria-pressed=false]{color:var(--dim)}#tema{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;line-height:44px}#bpm{white-space:nowrap;cursor:default}.fuera #bM{visibility:hidden}
-#mia:focus-visible+label{outline:2px solid var(--a)}
+#play{pointer-events:auto;min-height:40px;display:inline-flex;align-items:center;gap:8px;letter-spacing:inherit}#play:hover{color:var(--a)}#esp{width:18px;height:12px}#play[aria-pressed=false]{color:var(--dim)}
 #aviso{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + var(--sb) + 60px);background:var(--txt);color:#000;font-weight:600;font-size:15px;padding:12px 16px;width:max-content;max-width:88vw}#aviso:empty{display:none}
-/* mesa: se abre cuando se pide */
-#mesa{position:fixed;z-index:25;right:var(--g);bottom:calc(var(--sb) + 28px);width:340px;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .25s,transform .4s var(--q),visibility .25s}#mesa.ab{opacity:1;visibility:visible;transform:none}
-#mesa .t{display:flex;justify-content:space-between;gap:10px;background:rgba(0,0,0,.8);padding:0 10px;margin-bottom:3px}#mesa .t button{min-height:40px}
-#fad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;height:clamp(150px,27vh,230px)}
-.fd{position:relative;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(0,0,0,.55);overflow:hidden}.fd .r{position:absolute;inset:0}.fd .v{position:absolute;left:0;right:0;bottom:0;background:var(--a);overflow:hidden}.fd .n{position:absolute;left:0;right:0;bottom:0;height:100%;border-top:3px solid #000;transform:translateY(100%)}
-.fd span{position:absolute;left:50%;bottom:12px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font:500 13px/1 var(--mo);white-space:nowrap}.fd .v span{color:#000}.fd output{position:absolute;top:9px;left:0;right:0;text-align:center;font:400 12px/1 var(--mo);mix-blend-mode:difference;color:#fff}.fd:focus-visible{outline-offset:-3px;outline-color:#fff}
-#fx{display:grid;grid-template-columns:.7fr 1.5fr 1.15fr;gap:3px;margin-top:3px}#fx button,.pd{min-height:46px;font:500 12.5px/1 var(--mo);letter-spacing:-.03em;background:rgba(0,0,0,.55);padding:0 10px}#fx button:hover{background:#fff;color:#000}#fx button[aria-pressed=true]{background:var(--a);color:#000}
-.fuera #mesa,.limpio header,.limpio .s>*,.limpio #mesa{opacity:0;visibility:hidden}
 /* cursor */
 #cur{position:fixed;z-index:70;left:0;top:0;width:26px;height:26px;margin:-13px;border:1px solid #fff;border-radius:50%;pointer-events:none;mix-blend-mode:difference;transition:width .25s,height .25s,margin .25s;display:none}#cur::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;border-radius:50%}#cur.g{width:54px;height:54px;margin:-27px}
 @media(hover:hover) and (pointer:fine){#cur{display:block}}
-@media(max-width:760px){header{display:flex;justify-content:space-between;column-gap:12px}header a:nth-child(2),header a:nth-child(3){display:none}#mesa{left:var(--g);width:auto}#fad{height:200px}.mab .s>*{opacity:0}.mab .s{pointer-events:none}}
+@media(max-width:760px){header{display:flex;justify-content:space-between;column-gap:12px}header a:nth-child(2),header a:nth-child(3){display:none}}
 </style>
-<header class="m"><a href="#inicio" data-d>Rotu Roto</a><a href="#calle" data-d>Visuales</a><a href="#yo" data-d>Sobre mí</a><button id="play" aria-pressed="false" aria-label="Poner música"><canvas id="esp" width="36" height="24" aria-hidden="true"></canvas>Sonido</button><button id="bM" aria-expanded="false" aria-controls="mesa">Mesa</button><a href="#contacto" data-d>Contacto</a></header>
-<aside id="mesa" aria-label="Mesa de control"><div class="t"><span class="lk" id="tema"></span><span class="lk dim" id="bpm"></span></div><div class="t"><span><input class="sr" type="file" id="mia" accept="audio/*"><label class="lk" for="mia">Pon tu canción</label></span><button class="lk" id="mV">Solo visual</button><button class="lk" id="mR">Reiniciar</button></div><div id="fad"></div><div id="fx"><button data-fx="eco" aria-pressed="false">Eco</button><button data-fx="sort" aria-pressed="false">Pixel sorting</button><button data-fx="glitch" aria-pressed="false">Rutt-Etra</button></div></aside>
+<header class="m"><a href="#inicio" data-d>Rotu Roto</a><a href="#calle" data-d>Visuales</a><a href="#yo" data-d>Sobre mí</a><button id="play" aria-pressed="false" aria-label="Poner música"><canvas id="esp" width="36" height="24" aria-hidden="true"></canvas>Sonido</button><a href="#contacto" data-d>Contacto</a></header>
 <div id="aviso" role="status"></div><div id="cur" aria-hidden="true"></div>
 
 <style>
@@ -85,9 +69,7 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 .n p{font:450 17px/1.4 Archivo,sans-serif;letter-spacing:0}.n.de{max-width:44ch}
 .sw{min-height:44px;font:400 12.5px/1 var(--mo);display:inline-flex;gap:10px;align-items:center}.sw::before{content:"░░"}.sw[aria-pressed=true]::before{content:"██";color:var(--a)}
 #inicio .n{z-index:1}
-#pads .w{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 30px)}#lista{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}#lista button{aspect-ratio:16/11;background-size:cover;background-position:center;position:relative;filter:grayscale(1) brightness(.55);transition:filter .2s}#lista button:hover{filter:none}#lista span{position:absolute;left:8px;top:7px;font:500 12px/1 var(--mo);text-shadow:0 0 6px #000}#lista button[aria-pressed=true]{filter:none;outline:1px solid var(--txt)}
-#pads .tt{top:38%}#pads .q{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
-@media(max-width:760px){.s .tt{left:var(--g);top:44%}.tt>span{margin-left:calc(var(--e,0)*.42em)}.n{left:var(--mx);top:var(--my);max-width:var(--mw,22ch)}.n.fi{translate:-100% 0}.n.de{left:var(--g);right:var(--g);top:auto;bottom:calc(var(--sb) + 40px);max-width:none;translate:none;text-align:left}.n p{font-size:16px}#lista{grid-template-columns:repeat(4,minmax(0,1fr))}#lista button{aspect-ratio:1}#pads .tt{top:32%}.tec{display:none}}
+@media(max-width:760px){.s .tt{left:var(--g);top:44%}.tt>span{margin-left:calc(var(--e,0)*.42em)}.n{left:var(--mx);top:var(--my);max-width:var(--mw,22ch)}.n.fi{translate:-100% 0}.n.de{left:var(--g);right:var(--g);top:auto;bottom:calc(var(--sb) + 40px);max-width:none;translate:none;text-align:left}.n p{font-size:16px}.tec{display:none}}
 </style>
 <main>
 <section class="s" id="inicio" data-v="calle" data-dim=".35"><h1 class="sr">Rotu Roto</h1><div class="n m " data-p="0.9" style="--x:28px;--y:15%;--mx:18px;--my:12%"><span data-d>Visuales en directo<br>para salas, DJ y grupos</span></div><div class="n m " data-p="0.4" style="--x:26%;--y:27%;--mx:38%;--my:24%"><span data-d>Suena la música,<br>toco un mando<br>y la imagen responde</span></div><div class="n m fi" data-p="1.2" style="--x:calc(100% - 28px);--y:20%;--mx:calc(100% - 18px);--my:34%"><span data-d data-mover></span></div><div class="n m" data-p="0.6" style="--x:62%;--y:15%;--mx:18px;--my:44%"><span data-d>Luces que parpadean.<br>En pausa van suaves</span></div></section>
@@ -125,21 +107,19 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 </section>
 
 <style>
-#contacto{--ct:#000;--a:#000;background:var(--ice);color:#000;position:relative;overflow:hidden;height:100vh;height:100svh;min-height:600px;padding:calc(84px + env(safe-area-inset-top,0px)) 0 calc(var(--bar) + var(--sb) + 30px);display:flex;flex-direction:column;justify-content:space-between;gap:18px;scroll-snap-align:end}
-#contacto .tt{padding:0 var(--g);font-size:min(9.5vw,21vh);line-height:.95;text-shadow:none;display:flex;gap:.24em}#contacto .tt span{margin:0}#contacto .tt i.x::after{text-shadow:none}
-#tira{display:block;width:100%;flex:1 1 0;min-height:0;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}#tira:active{cursor:grabbing}
-#contacto .c{padding:0 var(--g);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 44px}#contacto .c a{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1.1;font-size:clamp(23px,3.3vw,56px);text-decoration:none;background:linear-gradient(#000,#000) 0 100%/100% 2px no-repeat;transition:background-size .35s var(--q)}#contacto .c a:hover{background-size:0 2px}
+#contacto{min-height:600px;scroll-snap-align:end}
+#contacto .tt{left:var(--g);right:var(--g);top:calc(84px + env(safe-area-inset-top,0px));translate:none;font-size:min(9.5vw,21vh);line-height:.95;display:flex;flex-wrap:wrap;gap:0 .24em}#contacto .tt span{margin:0}
+#contacto .c{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 30px);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 44px;text-shadow:0 0 14px #000}#contacto .c a{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1.15;font-size:clamp(23px,3.3vw,56px);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat;transition:background-size .35s var(--q)}#contacto .c a:hover{background-size:0 2px}
 #contacto .c button{font:400 12.5px/1 var(--mo);min-height:44px;margin-left:12px}#contacto .c small{margin-left:auto;font:400 12.5px/1 var(--mo)}
-@media(max-width:760px){#contacto .tt{flex-wrap:wrap;gap:0 .22em;font-size:min(15.2vw,11vh);line-height:.92}#contacto .tt span:nth-child(3){margin-left:.55em}#contacto .c{flex-direction:column;gap:2px}#contacto .c a{font-size:min(6.8vw,32px)}#contacto .c small{margin:8px 0 0}#contacto .c button{min-height:40px;margin:0 0 0 8px}}
+@media(max-width:760px){#contacto .tt{gap:0 .22em;font-size:min(15.2vw,11vh);line-height:.92}#contacto .tt span:nth-child(3){margin-left:.55em}#contacto .c{flex-direction:column;gap:2px}#contacto .c a{font-size:min(6.8vw,32px)}#contacto .c small{margin:8px 0 0}#contacto .c button{min-height:40px;margin:0 0 0 8px}}
 </style>
-<section id="contacto"><h2 class="tt" data-t aria-label="¿Qué va a sonar?"><span>¿Qué</span><span>va a</span><span>sonar?</span></h2>
-  <canvas id="tira" role="img" aria-label="Tira de vídeos: La calle, Vasca, B-boy, Playa, Body Tracking y Peces"></canvas>
+<section class="s" id="contacto" data-v="calle" data-dim=".7"><h2 class="tt" data-t aria-label="¿Qué va a sonar?"><span>¿Qué</span><span>va a</span><span>sonar?</span></h2>
   <div class="c"><div><a href="mailto:andipl2323@gmail.com" id="mail">andipl2323@gmail.com</a><button id="copia">Copiar</button></div><a href="https://www.instagram.com/rotu_roto/">@rotu_roto</a><small>© 2026 Rotu Roto</small></div>
 </section>
 </main>
-<script src="shaders.js?v=6"></script>
-<script src="visual.js?v=6"></script>
-<script src="interfaz.js?v=6"></script>
+<script src="shaders.js?v=7"></script>
+<script src="visual.js?v=7"></script>
+<script src="interfaz.js?v=7"></script>
 <script src="musica.js" async></script>
 </body>
 </html>

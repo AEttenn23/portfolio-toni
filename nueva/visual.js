@@ -108,7 +108,7 @@ float vn(float x){float i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(h1(i)
 // en vertical, los planos horizontales se alejan un poco (z) para que se vea al personaje entero
 // fondo: 0 calle (punto de fuga), 1 persona en el centro, 2 suelo. Lo cercano se mueve mas que lo lejano
 float cerca(vec2 q,float tipo){
- if(tipo<-0.5)return 0.0;   // esta ya se mueve en 3D de verdad
+ if(tipo<-0.5||tipo>0.5)return 0.0;   // -1 ya se mueve en 3D de verdad; del resto de visuales, ninguno se mueve
  if(tipo<0.5){vec2 d=(q-vec2(0.5,0.335))*vec2(1.78,1.0);return 1.5*length(d)-0.10;}              // calle: la distancia al punto de fuga es la cercania
  vec2 d=(q-vec2(0.5,0.45))*vec2(1.78,1.0);float p=exp(-dot(d,d)/0.11);
  return tipo<1.5?0.95*p-0.25:0.55*p+0.75*(1.0-q.y)-0.35;}
@@ -116,8 +116,8 @@ vec3 toma(int i,vec2 u,float a,float z){float s=uAsp.x;vec2 q=u-0.5;if(z>1.0)q=(
  vec3 c=i==0?texture(sTD2DInputs[0],q).rgb:texture(sTD2DInputs[1],q).rgb;return z>1.0?c*smoothstep(0.0,0.10,q.y)*smoothstep(1.0,0.92,q.y):c;}
 void main(){vec2 uv=vUV.st;float n1=floor(uv.y*9.0+h1(seed)*3.0),n2=floor(uv.y*34.0);
  float sl=(h1(n1+seed)-0.5)*step(0.45,h1(n1*3.1+seed))+(h1(n2+seed*1.7)-0.5)*0.5*step(0.72,h1(n2*1.3+seed));vec2 us=uv+vec2(sl*brk,0.0);
- bool B=mixv>=1.0||h1(floor(uv.y*14.0)+seed)<mixv;
- vec3 col=B?toma(1,us,uAsp.z,uZ.y):toma(0,us,uAsp.y,uZ.x);
+ // el corte por franjas es solo de las letras: el fondo cambia con un fundido limpio
+ vec3 col=toma(1,uv,uAsp.z,uZ.y);if(mixv<1.0)col=mix(toma(0,uv,uAsp.y,uZ.x),col,smoothstep(0.0,1.0,mixv));
  if(txt>0.0){us+=uTilt*vec2(0.022,0.012);float a=texture(sTD2DInputs[2],us).a;vec3 L=mix(vec3(0.61,0.83,0.98),vec3(1.0),k*0.7);float d=base-us.y;
   if(d>0.0){vec2 r=vec2(us.x-uTilt.x*0.018+(sin(uv.y*uTDOutputInfo.res.w*0.11+t*2.4)*0.35+vn(uv.y*60.0+t*1.5))*(0.003+d*0.07),base+d*1.15);col+=L*texture(sTD2DInputs[2],r).a*exp(-d*8.0)*(0.22+0.5*k)*txt;}
   float cl=dot(col,vec3(0.333));col=mix(col,mix(L*(0.72+0.28*k),vec3(0.01,0.05,0.12),smoothstep(0.42,0.62,cl)),a*txt);}   // sobre lo claro, letra oscura
@@ -135,18 +135,21 @@ const ver_=n=>chico&&innerHeight>innerWidth?n+'_v':n,calleN=()=>ver_('calle');  
 const vids={};let gesto=false,cuadro=0;
 // Sin un toque, el iPhone puede negarse a reproducir hasta los videos mudos. Entonces se deja una foto del visual y al primer toque arrancan todos
 const caja=document.createElement('div');caja.setAttribute('aria-hidden','true');caja.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:1';document.body.append(caja);
-const bote={};for(const n of[...LOOPS.map(l=>l[0]),'calle','cielo','webi','paella',...(chico?['calle_v','webi_v','paella_v']:[]),'tira']){const e=document.createElement('video');e.muted=e.defaultMuted=e.loop=e.playsInline=true;for(const a of['muted','playsinline','webkit-playsinline'])e.setAttribute(a,'');e.preload='auto';e.style.cssText='position:absolute;width:2px;height:2px';caja.append(e);bote[n]=e}
-const pon=v=>{if(quieto&&!gesto||v.frenado||v.pide)return;v.pide=true;const p=v.play();if(p)p.then(()=>{v.pide=false},e=>{v.pide=false;if(e.name==='NotAllowedError'){v.frenado=true;ui.frenada()}});else v.pide=false};
+const bote={};for(const n of[...LOOPS.map(l=>l[0]),'calle','cielo','webi','paella',...(chico?['calle_v','webi_v','paella_v']:[])]){const e=document.createElement('video');e.muted=e.defaultMuted=e.loop=e.playsInline=true;for(const a of['muted','playsinline','webkit-playsinline'])e.setAttribute(a,'');e.preload='auto';e.style.cssText='position:absolute;width:2px;height:2px';caja.append(e);bote[n]=e}
+const pon=v=>{if(quieto&&!gesto||v.frenado||v.pide)return;v.pide=true;const p=v.play();if(p)p.then(()=>{v.pide=false},e=>{v.pide=false;if(e.name==='NotAllowedError')v.frenado=true});else v.pide=false};
 let libresV=false;function desbloquea(){if(libresV)return;libresV=true;for(const n in bote){const e=bote[n],o=vids[n];e.frenado=false;e.pide=false;if(e.src){const p=e.play();if(p)p.then(()=>{if(!o||o.uso<cuadro-20)e.pause()},()=>{})}else e.load()}}
 function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,last:-1,uso:0};
- o.pr=(async()=>{const url='media/'+n+(chico&&(n==='cielo'||n==='tira')?'_m':'')+'.mp4'+(n==='calle_v'?'?v=6':''),v=bote[n];let src=url;
+ o.pr=(async()=>{const url='media/'+n+(chico&&n==='cielo'?'_m':'')+'.mp4'+(n==='calle_v'?'?v=6':''),v=bote[n];let src=url;
   try{const r=await fetch(url);if(r.ok){const l=r.body.getReader(),p=[];o.tot=+r.headers.get('Content-Length')||0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);o.rec=(o.rec||0)+value.length}src=URL.createObjectURL(new Blob(p,{type:'video/mp4'}))}}catch(e){}
   v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load()});o.v=v})();return o}
 // Usa un video este cuadro: lo mantiene en marcha y enganchado al ritmo (tiempos por vuelta; 0 = velocidad normal)
 function usa(n,tiempos=0){const o=video(n),v=o.v;o.uso=cuadro;if(!v)return o;if(v.paused)pon(v);if(v.readyState<2)return o;
  if(tiempos){const d=v.duration,quiere=(R.tiempo/tiempos)%1;let e=quiere-v.currentTime/d;e-=Math.round(e);const r=cl(d/(tiempos*60/R.bpm)*(1+cl(e*2.5,-.35,.35)),.25,4);if(Math.abs(v.playbackRate-r)>.02)v.playbackRate=r}
  if(quieto&&v.currentTime===0&&!v.seeking)v.currentTime=.5;
- if(v.currentTime>0&&!v.seeking&&v.currentTime!==o.last){try{gl.activeTexture(gl.TEXTURE0);subir(o.x,v);o.last=v.currentTime}catch(e){cae()}}return o}
+ const nuevo=v.currentTime>0&&!v.seeking&&v.currentTime!==o.last;
+ if(nuevo){try{gl.activeTexture(gl.TEXTURE0);subir(o.x,v);o.last=v.currentTime}catch(e){cae()}}
+ // Con el ahorro de bateria el iPhone no deja reproducir sin tocar: se avanza a mano, saltando de fotograma en fotograma
+ if(v.frenado&&!quieto&&!v.seeking&&v.duration){const p=tiempos?(R.tiempo/tiempos)%1:(t0/v.duration)%1;v.currentTime=Math.max(.01,p*v.duration)}return o}
 const listo=o=>o.last>=0;
 function recoge(){for(const o of Object.values(vids))if(o.v&&o.uso<cuadro-20&&!o.v.paused)o.v.pause()}
 const mini=document.createElement('canvas');mini.width=8;mini.height=5;const mx=mini.getContext('2d',{willReadFrequently:true});let tin=[.0,.08,.5];
@@ -194,7 +197,7 @@ async function toca(sola){sola=sola===true;if(!sola)gesto=true;
  if(!audio.src)prepara(tema);
  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();entrada=ac.createMediaElementSource(audio);entrada.connect(ac.destination);aLo=filtro('lowpass',110);aHi=filtro('highpass',7500);aEsp=ac.createAnalyser();aEsp.fftSize=8192;aEsp.smoothingTimeConstant=.72;entrada.connect(aEsp)}
  const p=audio.play();ac.resume();
- try{await p;if(sola&&ac.state!=='running'){await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,500))]);if(ac.state!=='running'){if(!suena)audio.pause();throw new DOMException('','NotAllowedError')}}}catch(e){if(suena)return;if(sola){ui.frenada();return}ui.aviso(e.name==='NotAllowedError'?'El navegador ha frenado el sonido. Toca play otra vez.':'No se puede leer ese audio. Prueba con un MP3 o un WAV.');suena=false;ui.sonido();return}
+ try{await p;if(sola&&ac.state!=='running'){await Promise.race([ac.resume(),new Promise(r=>setTimeout(r,500))]);if(ac.state!=='running'){if(!suena)audio.pause();throw new DOMException('','NotAllowedError')}}}catch(e){if(suena)return;if(sola)return;ui.aviso(e.name==='NotAllowedError'?'El navegador ha frenado el sonido. Toca play otra vez.':'No se puede leer ese audio. Prueba con un MP3 o un WAV.');suena=false;ui.sonido();return}
  if(!suena){const b=R.tiempo;R=new Ritmo();R.bpm=126;R.tiempo=b;ultGolpe=t0}suena=true;ui.aviso('');ui.sonido()}
 function calla(){audio.pause();suena=false;R.golpes=[];ui.sonido()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(suena)audio.pause()}else if(suena){ac.resume();audio.play().catch(calla)}});
@@ -214,7 +217,7 @@ function camara(){if(quieto)return[0,0,0,0];const c=M.camara,t=t0,g=calle.k**2,x
 const V={
  calle(dst){const cn=calleN();if(cn==='calle_v'){const a=usa(cn,10);if(!listo(a))return false;const u={uK:[calle.k,t0%600,0,0],uN:[M.luces,M.cielo,M.blanco,0],uCam:camara()};pasa('calle_v',[a.x],dst,u);ciudad(dst,a.x,u);return true}
   const a=usa(cn),c=usa('cielo');if(!listo(a))return false;if(listo(c)&&cuadro%15===0)tinte(c.v);
-  pasa('calle',[a.x,c.x],dst,{uRitmo:[calle.k,calle.pres,calle.fus,t0%600],uNivel:[6*M.luces,M.luces,M.cielo,1],uVista:[0,0,quieto?0:M.camara,M.blanco],uPost:[.05,cuadro%997,0,0],uTin:tin});return true},
+  pasa('calle',[a.x,c.x],dst,{uRitmo:[Math.max(calle.k,.14),Math.max(calle.pres,.6),calle.fus,t0%600],uNivel:[6*M.luces,M.luces,M.cielo,1],uVista:[0,0,quieto?0:M.camara,M.blanco],uPost:[.05,cuadro%997,0,0],uTin:tin});return true},
  videos(dst,m){const A=usa(...LOOPS[m.act]),B=usa(...LOOPS[m.prox]);if(!listo(A))return false;
   const u={uRitmo:[R.bombo,quieto||!listo(B)?0:R.hihat,presL,cuadro%991],uClip:[0,1,0,0],uLuz:[M.vluz,M.vhat,quieto?.8:REPOSO,1]};
   const l=fb('l',RW,RH,true),e=[A.x,B.x];pasa('loops_luces',e,l,u);const b=pasa('loops_brillos',e,fb('b',320,180,true),u),bb=difumina(difumina(b,'bc',3),'bb',9.1),d=pasa('destello',[b],fb('d',320,180,true));
@@ -253,12 +256,11 @@ function rotulo(){tc.width=W;tc.height=H;const x=tc.getContext('2d');x.fillStyle
  gl.activeTexture(gl.TEXTURE0);subir(tText,tc)}
 
 // ---------- Scroll ----------
-const secs=[...document.querySelectorAll('.s')],con=$('#contacto');let secc=null,act='calle',ant='calle',mixv=1,seed=1,brk=0;
-function donde(){const vh=innerHeight;let s=secs[0],dim=0;for(const o of secs){const r=o.getBoundingClientRect();if(r.top<vh*.55)s=o;dim+=cl((Math.min(r.bottom,vh)-Math.max(r.top,0))/vh)*(+o.dataset.dim||0)}
+const secs=[...document.querySelectorAll('.s')],con=$('#contacto'),yo=$('#yo');let secc=null,act='calle',ant='calle',mixv=1,seed=1,brk=0;
+function donde(){const vh=innerHeight;let s=secs[0],dim=0;const tapa=yo.getBoundingClientRect().top<=0;   // con el texto tapando la pantalla, detras ya se pone la calle del final
+ for(const o of secs){const r=o.getBoundingClientRect();if(o===con?tapa:r.top<vh*.55)s=o;dim+=cl((Math.min(r.bottom,vh)-Math.max(r.top,0))/vh)*(+o.dataset.dim||0)}
  secc=s;const v=s.dataset.v;if(v!==act&&mixv>=1){ant=act;act=v;precarga(v);mixv=quieto?1:0;ui.visual(v);seed=Math.random()*99;brk=quieto?0:.10}
- const ct=con.getBoundingClientRect().top;document.body.classList.toggle('osc',ct<40);document.body.classList.toggle('azul',ct<vh-60);
- return{dim:Math.min(1,dim),txt:cl(1-scrollY/(vh*.55)),ver:secs[secs.length-1].getBoundingClientRect().bottom>0}}
-let caraVe=false;new IntersectionObserver(e=>{caraVe=e[0].isIntersecting;if(caraVe)video('tira')},{rootMargin:'900px'}).observe($('#tira'));
+ return{dim:Math.min(1,dim),txt:cl(1-scrollY/(vh*.55)),ver:!tapa||con.getBoundingClientRect().top<vh}}
 
 // ---------- Bucle ----------
 let t0=0;const PRE={get calle(){return calleN()==='calle_v'?['calle_v']:[calleN(),'cielo']},vasca:['neon','negativo','plano'],vasca2:['playa','sombra','grito','barras','cara'],get paella(){return[ver_('paella')]},get webi(){return[ver_('webi')]},loops:LOOPS.map(l=>l[0])};
@@ -279,7 +281,7 @@ function pinta(ms){requestAnimationFrame(pinta);const t=ms/1000,dt=cl(t-t0,.001,
  const g=late(t,dt);ui.cuadro(t,s.ver);if(!s.ver||!via)return;
  cuadro++;mide();vigila(dt);
  if(g){if(act==='vasca')mV.golpe();if(act==='vasca2')mV2.golpe();if(!quieto&&suena){seed=mixv<1?seed:Math.random()*99;brk=Math.max(brk,act==='calle'&&s.txt>0?.03:0)}}
- for(const n in FX)FX[n]=cl(FX[n]+(on[n]||(n==='glitch'&&ui.pulsa)?dt:-dt*(n==='glitch'?2:1)));
+ for(const n in FX)FX[n]=cl(FX[n]+(on[n]?dt:-dt));
  brk*=Math.exp(-dt*7);if(brk<.002)brk=0;mixv=Math.min(1,mixv+dt*2.6);
  const b=dibuja(act),a=mixv<1&&ant!==act?dibuja(ant):b;if(!b.hecho)mixv=Math.min(mixv,.0);
  pasa('salida',[b.hecho?a:F['s_'+ant]||b,b,tText],null,{mixv,seed,brk,txt:s.txt,base,dim:s.dim,k:act==='calle'?calle.k:R.bombo,t:t%600,uAsp:[W/H,a.w/a.h,b.w/b.h,0],uZ:[zoom(ant),zoom(act)],uTilt:[tilt.x,tilt.y],uFon:[fondoN(ant),fondoN(act)]});
