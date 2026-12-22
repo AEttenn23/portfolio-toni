@@ -67,9 +67,10 @@ vec3 luzes(vec3 c,vec2 fc){float k=uK.x,az=max(c.b-max(c.r,c.g),0.0);
  float l=dot(c,vec3(0.333));c+=c*smoothstep(0.35,0.9,l)*0.5*(uN.z-1.0+0.4*k);c=c/(1.0+max(c-0.85,0.0));
  vec3 z=fract(vec3(fc.xyx)*0.1031+fract(uK.y*7.3));z+=dot(z,z.yzx+33.33);return c+(fract((z.x+z.y)*z.z)-0.5)*0.028;}
 `;
-SH.calle_v=CALLE+`vec3 plano(vec2 u){u=clamp(u,vec2(0.006),vec2(0.994));return texture(sTD2DInputs[0],vec2(0.625+u.x*0.25,u.y*0.4)).rgb;}
+const FONDO_=`vec3 plano(vec2 u){u=clamp(u,vec2(0.006),vec2(0.994));return texture(sTD2DInputs[0],vec2(0.625+u.x*0.25,u.y*0.4)).rgb;}
 float velo(vec2 u){u=clamp(u,vec2(0.012),vec2(0.988));return texture(sTD2DInputs[0],vec2(0.875+u.x*0.125,0.2+u.y*0.2)).g;}
-void main(){vec3 d=rayo((vUV.xy-CEN)/1.10+CEN);float ya=uCam.w,pi=uCam.y*0.28;
+`;
+SH.calle_v=CALLE+FONDO_+`void main(){vec3 d=rayo((vUV.xy-CEN)/1.10+CEN);float ya=uCam.w,pi=uCam.y*0.28;
  d=vec3(d.x*cos(ya)+d.z*sin(ya),d.y,-d.x*sin(ya)+d.z*cos(ya));d=vec3(d.x,d.y*cos(pi)+d.z*sin(pi),-d.y*sin(pi)+d.z*cos(pi));
  float caida=-dot(d,UP);vec3 c;
  if(caida>0.003){vec2 q=pant(uCam.xyz+d*(0.73+dot(uCam.xyz,UP))/caida);vec2 f=max(-q,q-1.0);c=nitido(q)*(1.0-smoothstep(0.10,0.45,max(f.x,f.y*0.6)));}
@@ -82,9 +83,11 @@ function ciudad(dst,x,un){                      // dibuja los edificios encima d
   vec3 X=rayo(g)*25.0*(1.0/max(e,0.06)-1.0)-uCam.xyz;float ya=uCam.w,pi=uCam.y*0.28;
   X=vec3(X.x,X.y*cos(pi)-X.z*sin(pi),X.y*sin(pi)+X.z*cos(pi));X=vec3(X.x*cos(ya)-X.z*sin(ya),X.y,X.x*sin(ya)+X.z*cos(ya));
   vec2 u=(pant(X)-CEN)*1.10+CEN;gl_Position=vec4(u*2.0-1.0,length(X)/250.0-1.0,1.0);}`;
-  const fs='#version 300 es\nprecision highp float;precision highp sampler2D;uniform sampler2D sTD2DInputs[1];in vec2 q;out vec4 fragColor;'+CALLE+`
-  void main(){vec2 u=clamp(q,vec2(0.003,0.002),vec2(0.997,0.998));float a=smoothstep(0.25,0.75,texture(sTD2DInputs[0],vec2(0.625+u.x*0.375,0.4+u.y*0.6)).g);if(a<0.02)discard;
-  vec2 f=max(-q,q-1.0);fragColor=vec4(luzes(nitido(q)*(1.0-smoothstep(0.10,0.45,max(f.x,f.y*0.6))),gl_FragCoord.xy),a);}`;
+  const fs='#version 300 es\nprecision highp float;precision highp sampler2D;uniform sampler2D sTD2DInputs[1];in vec2 q;out vec4 fragColor;'+CALLE+FONDO_+`
+  void main(){vec2 m=1.0-abs(1.0-abs(q)),u=clamp(m,vec2(0.003,0.002),vec2(0.997,0.998));float a=smoothstep(0.25,0.75,texture(sTD2DInputs[0],vec2(0.625+u.x*0.375,0.4+u.y*0.6)).g);
+  // los destellos sobre el cielo van en la capa de su edificio: se mueven con el y no se cortan
+  vec3 g=a<0.98?max(tono(q)-plano(m)-0.02,0.0)*velo(m)*step(0.475,q.y)*step(max(abs(q.x-0.5),0.0),0.5):vec3(0.0);if(a<0.02&&dot(g,vec3(1.0))<0.03)discard;
+  vec2 f=max(-q,q-1.0);vec3 c=a>0.0?luzes(nitido(q)*(1.0-smoothstep(0.10,0.45,max(f.x,f.y*0.6))),gl_FragCoord.xy):vec3(0.0);fragColor=vec4(c*a+g*(1.0-a)*mix(0.8,1.3,uK.x)*min(uN.x,1.5),a);}`;
   const p=gl.createProgram(),A=sh(gl.VERTEX_SHADER,vs),B=sh(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,A);gl.attachShader(p,B);gl.bindAttribLocation(p,0,'g');gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.error('malla',gl.getShaderInfoLog(A),gl.getShaderInfoLog(B),gl.getProgramInfoLog(p));casas={};return}
   const nx=200,ny=150,x0=-.35,x1=1.35,y0=.44,y1=1.04,P=new Float32Array((nx+1)*(ny+1)*2),T=[];
@@ -97,7 +100,7 @@ function ciudad(dst,x,un){                      // dibuja los edificios encima d
  if(!casas.p)return;
  gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);if(!dst.rb){dst.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,dst.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,dst.w,dst.h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,dst.rb)}
  gl.viewport(0,0,dst.w,dst.h);gl.useProgram(casas.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,x.t);gl.uniform1i(casas.u['sTD2DInputs[0]'],0);for(const k in un)gl.uniform4fv(casas.u[k],un[k]);
- gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
  gl.bindVertexArray(casas.va);gl.drawElements(gl.TRIANGLES,casas.n,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)}
 SH.salida=`uniform float mixv,seed,brk,txt,base,dim,k,t,semilla;uniform vec4 uAsp;uniform vec2 uZ,uTilt,uFon;
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
@@ -136,7 +139,7 @@ const bote={};for(const n of[...LOOPS.map(l=>l[0]),'calle','cielo','webi','paell
 const pon=v=>{if(quieto&&!gesto||v.frenado||v.pide)return;v.pide=true;const p=v.play();if(p)p.then(()=>{v.pide=false},e=>{v.pide=false;if(e.name==='NotAllowedError'){v.frenado=true;ui.frenada()}});else v.pide=false};
 let libresV=false;function desbloquea(){if(libresV)return;libresV=true;for(const n in bote){const e=bote[n],o=vids[n];e.frenado=false;e.pide=false;if(e.src){const p=e.play();if(p)p.then(()=>{if(!o||o.uso<cuadro-20)e.pause()},()=>{})}else e.load()}}
 function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,last:-1,uso:0};
- o.pr=(async()=>{const url='media/'+n+(chico&&(n==='cielo'||n==='tira')?'_m':'')+'.mp4'+(n==='calle_v'?'?v=5':''),v=bote[n];let src=url;
+ o.pr=(async()=>{const url='media/'+n+(chico&&(n==='cielo'||n==='tira')?'_m':'')+'.mp4'+(n==='calle_v'?'?v=6':''),v=bote[n];let src=url;
   try{const r=await fetch(url);if(r.ok){const l=r.body.getReader(),p=[];o.tot=+r.headers.get('Content-Length')||0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);o.rec=(o.rec||0)+value.length}src=URL.createObjectURL(new Blob(p,{type:'video/mp4'}))}}catch(e){}
   v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load()});o.v=v})();return o}
 // Usa un video este cuadro: lo mantiene en marcha y enganchado al ritmo (tiempos por vuelta; 0 = velocidad normal)
