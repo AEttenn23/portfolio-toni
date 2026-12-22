@@ -50,11 +50,15 @@ const ui={
  aviso(t){$('#aviso').textContent=t;clearTimeout(avT);if(t)avT=setTimeout(()=>$('#aviso').textContent='',6000)},
  sonido(){if(suena){primera=false;ui.tema(tema.n)}const b=$('#play');b.setAttribute('aria-pressed',suena);b.setAttribute('aria-label',suena?'Parar la música':'Poner música')},
  visual(v){acento=ACENTO[v];document.documentElement.style.setProperty('--a',acento)},
- cuadro(t,ver){B.classList.toggle('fuera',!ver);if(secc&&secc!==secA){secA=secc;}
+ cuadro(t,cab){B.classList.toggle('fuera',cab);if(secc&&secc!==secA){secA=secc;}
   escena(t);letras();
   if(nB++%2)return;espectro();for(const e of vb){const v=e.dataset.vivo==='b'?R.bombo:R.hihat,n=Math.round(v*8);e.textContent='█'.repeat(n)+'░'.repeat(8-n)}}};
 function espectro(){if(suena&&aEsp){espD=espD||new Uint8Array(aEsp.frequencyBinCount);aEsp.getByteFrequencyData(espD)}   // cinco barras en el boton de sonido
- ex.clearRect(0,0,36,24);ex.fillStyle='#f1f7fb';[60,180,700,2600,8500].forEach((f,i)=>{const x=suena&&espD?Math.max(0,(espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.38+i*.03)/.5):0;ex.fillRect(i*8,24-Math.max(3,Math.min(24,x*24)),4,24)})}
+ ex.clearRect(0,0,36,24);ex.fillStyle='#f1f7fb';[60,180,700,2600,8500].forEach((f,i)=>{const x=suena&&espD?Math.max(0,(espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.38+i*.03)/.5):0;ex.fillRect(i*8,24-Math.max(3,Math.min(24,x*24)),4,24)});if(secc&&secc.id==='contacto')barrasBt()}
+// Las mismas barras, al fondo de los botones de contacto
+const btc=[...document.querySelectorAll('.bt canvas')].map(e=>({e,x:e.getContext('2d'),v:[]}));
+function barrasBt(){for(const o of btc){const w=o.e.clientWidth,h=o.e.clientHeight;if(!w)continue;if(o.e.width!==w||o.e.height!==h){o.e.width=w;o.e.height=h}o.x.clearRect(0,0,w,h);o.x.fillStyle=acento;const n=Math.floor(w/9);
+  for(let i=0;i<n;i++){const f=60*Math.pow(150,i/n),y=suena&&espD&&!quieto?cl((espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.3+.25*i/n)/.7):0;o.v[i]=Math.max(y,(o.v[i]||0)*.86);o.x.fillRect(i*9,h-Math.max(2,o.v[i]*h*.8),6,h)}}}
 
 // ---------- Entrada y musica ----------
 // Se entra solo. El sonido y el sensor los libera el navegador con el primer toque, sea donde sea
@@ -95,6 +99,6 @@ if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort
  requestAnimationFrame(carga)})();
 
 // ---------- Contacto ----------
-$('#copia').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('#mail').textContent);b.textContent='Copiado'}catch(x){getSelection().selectAllChildren($('#mail'));b.textContent='Seleccionado'}setTimeout(()=>b.textContent='Copiar',2000)};
+let copT=0;$('#copia').onclick=async e=>{const b=e.currentTarget,l=b.querySelector('.m');try{await navigator.clipboard.writeText($('#mail').textContent);l.textContent='Copiado'}catch(x){getSelection().selectAllChildren($('#mail'));l.textContent='Selec.'}b.classList.add('ya');clearTimeout(copT);copT=setTimeout(()=>{l.textContent='Copiar';b.classList.remove('ya')},2000)};
 
 ui.visual('calle');requestAnimationFrame(pinta);

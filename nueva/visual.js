@@ -256,15 +256,16 @@ function rotulo(){tc.width=W;tc.height=H;const x=tc.getContext('2d');x.fillStyle
  gl.activeTexture(gl.TEXTURE0);subir(tText,tc)}
 
 // ---------- Scroll ----------
-const secs=[...document.querySelectorAll('.s')],con=$('#contacto'),yo=$('#yo');let secc=null,act='calle',ant='calle',mixv=1,seed=1,brk=0;
-function donde(){const vh=innerHeight;let s=secs[0],dim=0;const tapa=yo.getBoundingClientRect().top<=0;   // con el texto tapando la pantalla, detras ya se pone la calle del final
- for(const o of secs){const r=o.getBoundingClientRect();if(o===con?tapa:r.top<vh*.55)s=o;dim+=cl((Math.min(r.bottom,vh)-Math.max(r.top,0))/vh)*(+o.dataset.dim||0)}
+const secs=[...document.querySelectorAll('.s')],yo=$('#yo');let secc=null,act='calle',ant='calle',mixv=1,seed=1,brk=0;
+// "Sobre mi" va entre la portada y la calle, opaco. A sus dos lados esta la calle, asi que detras no cambia nada; solo se deja de dibujar cuando tapa la pantalla entera
+function donde(){const vh=innerHeight,y=yo.getBoundingClientRect(),tapa=y.top<=0&&y.bottom>=vh;let s=secs[0],dim=0;
+ for(const o of secs){const r=o.getBoundingClientRect();if(r.top<vh*.55)s=o;dim+=cl((Math.min(r.bottom,vh)-Math.max(r.top,0))/vh)*(+o.dataset.dim||0)}
  secc=s;const v=s.dataset.v;if(v!==act&&mixv>=1){ant=act;act=v;precarga(v);mixv=quieto?1:0;ui.visual(v);seed=Math.random()*99;brk=quieto?0:.10}
- return{dim:Math.min(1,dim),txt:cl(1-scrollY/(vh*.55)),ver:!tapa||con.getBoundingClientRect().top<vh}}
+ return{dim:Math.min(1,dim),txt:cl(1-scrollY/(vh*.55)),ver:!tapa,cab:y.top<70&&y.bottom>50}}
 
 // ---------- Bucle ----------
 let t0=0;const PRE={get calle(){return calleN()==='calle_v'?['calle_v']:[calleN(),'cielo']},vasca:['neon','negativo','plano'],vasca2:['playa','sombra','grito','barras','cara'],get paella(){return[ver_('paella')]},get webi(){return[ver_('webi')]},loops:LOOPS.map(l=>l[0])};
-const orden=['calle','vasca','vasca2','paella','webi'];
+const orden=['calle','vasca','vasca2','paella','webi','calle'];
 // Carga solo el visual que se ve y el siguiente, para no gastar datos de mas
 async function precarga(v){for(const k of[v,orden[orden.indexOf(v)+1]])for(const n of PRE[k]||[]){if(!ok||act!==v)return;await video(n).pr}}
 
@@ -277,8 +278,8 @@ function dibuja(n){if(n==='calle'&&calleN()==='calle_v'){const d=fb('s_calle',Ma
 const FONDO={calle:0,vasca:1,vasca2:1,loops:1,webi:2,paella:2},tilt={x:0,y:0};
 const fondoN=n=>n==='calle'&&calleN()==='calle_v'?-1:FONDO[n];
 const zoom=n=>H>W&&n!=='calle'&&n!=='paella'?(n==='webi'?1.35:1.12):1;
-function pinta(ms){requestAnimationFrame(pinta);const t=ms/1000,dt=cl(t-t0,.001,.1);t0=t;const s=donde();if(!ok){late(t,dt);ui.cuadro(t,s.ver);return}
- const g=late(t,dt);ui.cuadro(t,s.ver);if(!s.ver||!via)return;
+function pinta(ms){requestAnimationFrame(pinta);const t=ms/1000,dt=cl(t-t0,.001,.1);t0=t;const s=donde();if(!ok){late(t,dt);ui.cuadro(t,s.cab);return}
+ const g=late(t,dt);ui.cuadro(t,s.cab);if(!s.ver||!via)return;
  cuadro++;mide();vigila(dt);
  if(g){if(act==='vasca')mV.golpe();if(act==='vasca2')mV2.golpe();if(!quieto&&suena){seed=mixv<1?seed:Math.random()*99;brk=Math.max(brk,act==='calle'&&s.txt>0?.03:0)}}
  for(const n in FX)FX[n]=cl(FX[n]+(on[n]?dt:-dt));

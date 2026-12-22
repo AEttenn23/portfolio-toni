@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Rotu Roto visuales</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Visuales en directo que reaccionan a la música. Toni Díaz Plaza, Rotu Roto.">
+<meta name="description" content="Visuales reactivos para salas, loops para VJs y visualizers para artistas. Toni Díaz Plaza, Rotu Roto.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="media/favicon.png">
 <link rel="preload" href="media/a_calle_v.jpg" as="image" media="(max-width:760px) and (orientation:portrait)">
@@ -59,7 +59,7 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 @media(hover:hover) and (pointer:fine){#cur{display:block}}
 @media(max-width:760px){header{display:flex;justify-content:space-between;column-gap:12px}header a:nth-child(2),header a:nth-child(3){display:none}}
 </style>
-<header class="m"><a href="#inicio" data-d>Rotu Roto</a><a href="#calle" data-d>Visuales</a><a href="#yo" data-d>Sobre mí</a><button id="play" aria-pressed="false" aria-label="Poner música"><canvas id="esp" width="36" height="24" aria-hidden="true"></canvas>Sonido</button><a href="#contacto" data-d>Contacto</a></header>
+<header class="m"><a href="#inicio" data-d>Rotu Roto</a><a href="#yo" data-d>Sobre mí</a><a href="#calle" data-d>Visuales</a><button id="play" aria-pressed="false" aria-label="Poner música"><canvas id="esp" width="36" height="24" aria-hidden="true"></canvas>Sonido</button><a href="#contacto" data-d>Contacto</a></header>
 <div id="aviso" role="status"></div><div id="cur" aria-hidden="true"></div>
 
 <style>
@@ -72,7 +72,26 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 @media(max-width:760px){.s .tt{left:var(--g);top:44%}.tt>span{margin-left:calc(var(--e,0)*.42em)}.n{left:var(--mx);top:var(--my);max-width:var(--mw,22ch)}.n.fi{translate:-100% 0}.n.de{left:var(--g);right:var(--g);top:auto;bottom:calc(var(--sb) + 40px);max-width:none;translate:none;text-align:left}.n p{font-size:16px}.tec{display:none}}
 </style>
 <main>
-<section class="s" id="inicio" data-v="calle" data-dim=".35"><h1 class="sr">Rotu Roto</h1><div class="n m " data-p="0.9" style="--x:28px;--y:15%;--mx:18px;--my:12%"><span data-d>Visuales en directo<br>para salas, DJ y grupos</span></div><div class="n m " data-p="0.4" style="--x:26%;--y:27%;--mx:38%;--my:24%"><span data-d>Suena la música,<br>toco un mando<br>y la imagen responde</span></div><div class="n m fi" data-p="1.2" style="--x:calc(100% - 28px);--y:20%;--mx:calc(100% - 18px);--my:34%"><span data-d data-mover></span></div><div class="n m" data-p="0.6" style="--x:62%;--y:15%;--mx:18px;--my:44%"><span data-d>Luces que parpadean.<br>En pausa van suaves</span></div></section>
+<section class="s" id="inicio" data-v="calle" data-dim=".35"><h1 class="sr">Rotu Roto</h1><div class="n m " data-p="0.9" style="--x:28px;--y:15%;--mx:18px;--my:12%"><span data-d>Visuales para salas,<br>VJs y artistas</span></div><div class="n m " data-p="0.4" style="--x:26%;--y:27%;--mx:38%;--my:24%"><span data-d>Suena la música,<br>toco un mando<br>y la imagen responde</span></div><div class="n m fi" data-p="1.2" style="--x:calc(100% - 28px);--y:20%;--mx:calc(100% - 18px);--my:34%"><span data-d data-mover></span></div><div class="n m" data-p="0.6" style="--x:62%;--y:15%;--mx:18px;--my:44%"><span data-d>Luces que parpadean.<br>En pausa van suaves</span></div></section>
+
+<style>
+.o{background:#000;position:relative;padding:clamp(90px,11vw,170px) var(--g)}
+</style>
+<style>
+#yo{padding-bottom:0;scroll-snap-align:start}#yo .g1{max-width:34ch;text-wrap:pretty;font-size:clamp(22px,2.3vw,36px);line-height:1.22;font-weight:550;letter-spacing:-.015em;margin:clamp(40px,5vw,80px) 0 0 33%}
+#srv{margin-top:clamp(70px,9vw,150px)}#srv li{position:relative;border-top:1px solid var(--li);display:grid;grid-template-columns:33% minmax(0,1fr) minmax(0,34ch);align-items:center;min-height:clamp(110px,13vw,190px);overflow:hidden}#srv li:last-child{border-bottom:1px solid var(--li)}
+#srv i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.08);transition:opacity .4s,transform 1s var(--q)}#srv li:hover i{opacity:.75;transform:none}#srv li>*:not(i){position:relative;z-index:1;text-shadow:0 0 14px #000}
+#srv h3{margin:0;font-size:clamp(34px,5.6vw,92px);font-weight:800;font-stretch:116%;letter-spacing:-.04em;line-height:1}
+#pre{display:grid;grid-template-columns:33% minmax(0,1fr);padding:clamp(70px,8vw,130px) 0}#pre li{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--li);padding:15px 0;font-size:17px}#pre li span{font:400 12.5px/1.6 var(--mo);color:var(--dim);text-align:right}
+@media(max-width:760px){#yo .g1{margin-left:0}#srv li{grid-template-columns:1fr;gap:8px;padding:22px 0;min-height:200px;align-content:end}#srv i{opacity:.5;transform:none}#srv li:hover i{opacity:.75}#srv h3{font-size:13vw}#pre{grid-template-columns:1fr;gap:26px}}
+</style>
+<section class="o" id="yo"><h2 class="tt" data-t aria-label="Soy Toni Díaz y hago visuales"><span style="--e:0">Soy Toni Díaz</span><span style="--e:1.5">y hago</span><span style="--e:0.6">visuales</span></h2>
+  <p class="g1">He trabajado en el desarrollo de aplicaciones para músicos y en videojuegos. Ahora hago visuales reactivos para salas que no siempre pueden disponer de un VJ, loops para VJs y visualizers para artistas.</p>
+  <ul id="srv"><li><i style="background-image:url(media/a_calle.jpg)"></i><span class="m dim">Visuales reactivos</span><h3>Salas</h3><p>Reaccionan solos a lo que suene, también las noches sin VJ. La sala no necesita TouchDesigner.</p></li>
+  <li><i style="background-image:url(media/playa.jpg)"></i><span class="m dim">Loops</span><h3>VJs</h3><p>Packs de loops listos para mezclar en tu sesión.</p></li>
+  <li><i style="background-image:url(media/a_webi.jpg)"></i><span class="m dim">Visualizers</span><h3>Artistas</h3><p>Una pieza a medida para lanzar tu canción.</p></li></ul>
+  <div id="pre"><p class="m">Premios de mi etapa<br>en animación y videojuegos.<br><a href="https://roturoto.es/">Ver ese portfolio</a></p><ul><li>Mejor proyecto, dos premios<span>TheWorkingDead</span></li><li>Mejor trayectoria académica<span>Florida Universitària</span></li><li>Animation Talent Show<span>Florida Universitària</span></li></ul></div>
+</section>
 
 <section class="s" id="calle" data-v="calle" data-dim="1"><h2 class="tt" data-t aria-label="Una ciudad se enciende a golpes"><span style="--e:0">Una ciudad</span><span style="--e:2.1">se enciende</span><span style="--e:0.7">a golpes</span></h2><div class="n m " data-p="0.9" style="--x:62%;--y:17%;--mx:56%;--my:12%"><span data-d>La calle<br>Blender, TouchDesigner</span></div><div class="n m " data-p="1.3" style="--x:17%;--y:22%;--mx:18px;--my:20%"><span data-d>12 capas de luz<br>golpe a golpe</span></div><div class="n m " data-p="0.6" style="--x:74%;--y:62%;--mx:52%;--my:66%"><span data-d>Bombo</span> <span data-vivo="b"></span></div><div class="n m de" data-p="0.3" style="--x:33%;--y:74%;--mx:0;--my:0"><p>Cada luz de la ciudad va por separado y el bombo las enciende.</p></div></section>
 
@@ -85,41 +104,30 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 <section class="s" id="b-boy" data-v="webi" data-dim="1"><h2 class="tt" data-t aria-label="Un b-boy con cabeza de bola"><span style="--e:0">Un b-boy</span><span style="--e:2.0">con cabeza</span><span style="--e:0.9">de bola</span></h2><div class="n m " data-p="0.9" style="--x:64%;--y:16%;--mx:54%;--my:11%"><span data-d>B-boy<br>Blender, TouchDesigner</span></div><div class="n m " data-p="1.3" style="--x:11%;--y:21%;--mx:18px;--my:19%"><span data-d>216 huesos<br>3.400 caras</span></div><div class="n m " data-p="0.6" style="--x:78%;--y:58%;--mx:56%;--my:66%"><span data-d>Teles</span> <span data-vivo="b"></span><br><span data-d>Verde</span> <span data-vivo="h"></span></div><div class="n m de" data-p="0.3" style="--x:33%;--y:77%;--mx:0;--my:0"><p>Las teles rojas van con el bombo y la luz verde, con el hi-hat. <a href="https://roturoto.es/webi.html">Ver el proceso</a></p></div></section>
 
 <style>
-.o{background:#000;position:relative;padding:clamp(90px,11vw,170px) var(--g)}
-
-</style>
-
-
-<style>
-#yo{padding-bottom:0}#yo .g1{max-width:34ch;font-size:clamp(22px,2.3vw,36px);line-height:1.22;font-weight:550;letter-spacing:-.015em;margin:clamp(40px,5vw,80px) 0 0 33%}
-#srv{margin-top:clamp(70px,9vw,150px)}#srv li{position:relative;border-top:1px solid var(--li);display:grid;grid-template-columns:33% minmax(0,1fr) minmax(0,34ch);align-items:center;min-height:clamp(110px,13vw,190px);overflow:hidden}#srv li:last-child{border-bottom:1px solid var(--li)}
-#srv i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.08);transition:opacity .4s,transform 1s var(--q)}#srv li:hover i{opacity:.75;transform:none}#srv li>*:not(i){position:relative;z-index:1;text-shadow:0 0 14px #000}
-#srv h3{margin:0;font-size:clamp(34px,5.6vw,92px);font-weight:800;font-stretch:116%;letter-spacing:-.04em;line-height:1}
-#pre{display:grid;grid-template-columns:33% minmax(0,1fr);padding:clamp(70px,8vw,130px) 0}#pre li{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--li);padding:15px 0;font-size:17px}#pre li span{font:400 12.5px/1.6 var(--mo);color:var(--dim);text-align:right}
-@media(max-width:760px){#yo .g1{margin-left:0}#srv li{grid-template-columns:1fr;gap:8px;padding:22px 0;min-height:200px;align-content:end}#srv i{opacity:.5;transform:none}#srv li:hover i{opacity:.75}#srv h3{font-size:13vw}#pre{grid-template-columns:1fr;gap:26px}}
-</style>
-<section class="o" id="yo"><h2 class="tt" data-t aria-label="Dibujo, produzco y pincho"><span style="--e:0">Dibujo,</span><span style="--e:1.5">produzco</span><span style="--e:0.6">y pincho</span></h2>
-  <p class="g1">Soy Toni Díaz Plaza. Empecé dibujando y produciendo música. También pincho, así que sé lo que pasa en una pista cuando entra el bombo.</p>
-  <ul id="srv"><li><i style="background-image:url(media/a_calle.jpg)"></i><span class="m dim">Reacciona solo</span><h3>Salas</h3><p>Un visual que reacciona a lo que suene, sin que la sala necesite TouchDesigner.</p></li>
-  <li><i style="background-image:url(media/playa.jpg)"></i><span class="m dim">Listo para mezclar</span><h3>DJ y VJ</h3><p>Packs de loops y visuales para tu sesión.</p></li>
-  <li><i style="background-image:url(media/a_webi.jpg)"></i><span class="m dim">Para lanzar canciones</span><h3>Grupos</h3><p>Visualizers y piezas para vuestros temas.</p></li></ul>
-  <div id="pre"><p class="m">Vengo de la animación<br>y los videojuegos.<br><a href="https://roturoto.es/">Ver ese portfolio</a></p><ul><li>Mejor proyecto, dos premios<span>TheWorkingDead</span></li><li>Mejor trayectoria académica<span>Florida Universitària</span></li><li>Animation Talent Show<span>Florida Universitària</span></li></ul></div>
-</section>
-
-<style>
 #contacto{min-height:600px;scroll-snap-align:end}
-#contacto .tt{left:var(--g);right:var(--g);top:calc(84px + env(safe-area-inset-top,0px));translate:none;font-size:min(9.5vw,21vh);line-height:.95;display:flex;flex-wrap:wrap;gap:0 .24em}#contacto .tt span{margin:0}
-#contacto .c{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 30px);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 44px;text-shadow:0 0 14px #000}#contacto .c a{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1.15;font-size:clamp(23px,3.3vw,56px);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat;transition:background-size .35s var(--q)}#contacto .c a:hover{background-size:0 2px}
-#contacto .c button{font:400 12.5px/1 var(--mo);min-height:44px;margin-left:12px}#contacto .c small{margin-left:auto;font:400 12.5px/1 var(--mo)}
-@media(max-width:760px){#contacto .tt{gap:0 .22em;font-size:min(15.2vw,11vh);line-height:.92}#contacto .tt span:nth-child(3){margin-left:.55em}#contacto .c{flex-direction:column;gap:2px}#contacto .c a{font-size:min(6.8vw,32px)}#contacto .c small{margin:8px 0 0}#contacto .c button{min-height:40px;margin:0 0 0 8px}}
+#contacto .tt{left:var(--g);right:var(--g);top:calc(84px + env(safe-area-inset-top,0px));translate:none;font-size:min(9.5vw,21vh);line-height:.95}#contacto .tt span{margin:0}#contacto .tt span:nth-child(2){margin-left:.9em}
+#contacto .c{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 26px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+/* botones: barras del espectro al fondo y, al pasar, se llenan de luz desde abajo */
+.bt{position:relative;overflow:hidden;display:flex;border:1px solid rgba(214,234,248,.34);border-radius:3px;background:rgba(2,6,11,.62);transition:border-color .3s}
+.bt canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.2;pointer-events:none}
+.bt a,.bt button{position:relative;isolation:isolate;display:flex;min-height:clamp(104px,15vh,148px);padding:16px 20px;text-decoration:none;transition:color .25s}
+.bt a{flex:1;flex-direction:column;justify-content:space-between;gap:14px}.bt button{flex:none;width:112px;flex-direction:column;justify-content:space-between;align-items:flex-start;border-left:1px solid rgba(214,234,248,.34)}
+.bt a::before,.bt button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--txt);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--q)}
+.bt .m{display:flex;justify-content:space-between;align-items:center;width:100%}.bt b{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1.1;font-size:clamp(22px,2.7vw,46px);white-space:nowrap}
+.bt svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .45s var(--q)}.bt :focus-visible{outline-offset:-5px}
+@media(hover:hover){.bt:hover{border-color:var(--txt)}.bt a:hover,.bt button:hover{color:#000}.bt a:hover::before,.bt button:hover::before{transform:none}.bt a:hover svg{transform:translate(3px,-3px)}}
+.bt a:active,.bt button:active,.bt button.ya{color:#000}.bt a:active::before,.bt button:active::before,.bt button.ya::before{transform:none}
+#contacto small{grid-column:1/-1;font:400 12.5px/1 var(--mo);margin-top:6px;text-shadow:0 0 8px #000}
+@media(max-width:760px){#contacto .tt{font-size:min(14.6vw,11vh);line-height:.94}#contacto .tt span:nth-child(2){margin-left:.55em}#contacto .c{grid-template-columns:minmax(0,1fr);gap:10px}.bt a,.bt button{min-height:92px;padding:13px 15px}.bt button{width:86px}.bt b{font-size:min(4.5vw,30px)}.bt.ig b{font-size:min(7.4vw,36px)}}
 </style>
-<section class="s" id="contacto" data-v="calle" data-dim=".7"><h2 class="tt" data-t aria-label="¿Qué va a sonar?"><span>¿Qué</span><span>va a</span><span>sonar?</span></h2>
-  <div class="c"><div><a href="mailto:andipl2323@gmail.com" id="mail">andipl2323@gmail.com</a><button id="copia">Copiar</button></div><a href="https://www.instagram.com/rotu_roto/">@rotu_roto</a><small>© 2026 Rotu Roto</small></div>
+<section class="s" id="contacto" data-v="calle" data-dim=".7"><h2 class="tt" data-t aria-label="Hablemos de tu proyecto"><span>Hablemos</span><span>de tu</span><span>proyecto</span></h2>
+  <div class="c"><div class="bt"><canvas aria-hidden="true"></canvas><a href="mailto:andipl2323@gmail.com"><span class="m">Escríbeme<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b id="mail">andipl2323@gmail.com</b></a><button id="copia" aria-label="Copiar el email"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7h10v10H7zM13 7V3H3v10h4"/></svg><span class="m" role="status">Copiar</span></button></div>
+  <div class="bt ig"><canvas aria-hidden="true"></canvas><a href="https://www.instagram.com/rotu_roto/"><span class="m">Instagram<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b>@rotu_roto</b></a></div><small>© 2026 Rotu Roto</small></div>
 </section>
 </main>
-<script src="shaders.js?v=7"></script>
-<script src="visual.js?v=7"></script>
-<script src="interfaz.js?v=7"></script>
+<script src="shaders.js?v=8"></script>
+<script src="visual.js?v=8"></script>
+<script src="interfaz.js?v=8"></script>
 <script src="musica.js" async></script>
 </body>
 </html>
