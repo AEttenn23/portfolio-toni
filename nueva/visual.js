@@ -132,7 +132,7 @@ if(ok){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(
 // ---------- Videos ----------
 MESA.vasca2=MESA.vasca;let via=false;   // via: la musica baja antes que los videos
 const ver_=n=>chico&&innerHeight>innerWidth?n+'_v':n,calleN=()=>ver_('calle');   // en vertical, el render acabado del reel a 1080x1920
-const vids={};let gesto=false,cuadro=0;
+const vids={};let gesto=false,cuadro=0,retenida=false;
 // Sin un toque, el iPhone puede negarse a reproducir hasta los videos mudos. Entonces se deja una foto del visual y al primer toque arrancan todos
 const caja=document.createElement('div');caja.setAttribute('aria-hidden','true');caja.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:1';document.body.append(caja);
 const bote={};for(const n of[...LOOPS.map(l=>l[0]),'calle','cielo','webi','paella',...(chico?['calle_v','webi_v','paella_v']:[])]){const e=document.createElement('video');e.muted=e.defaultMuted=e.loop=e.playsInline=true;for(const a of['muted','playsinline','webkit-playsinline'])e.setAttribute(a,'');e.preload='auto';e.style.cssText='position:absolute;width:2px;height:2px';caja.append(e);bote[n]=e}
@@ -143,7 +143,9 @@ function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,la
   try{const r=await fetch(url);if(r.ok){const l=r.body.getReader(),p=[];o.tot=+r.headers.get('Content-Length')||0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);o.rec=(o.rec||0)+value.length}src=URL.createObjectURL(new Blob(p,{type:'video/mp4'}))}}catch(e){}
   v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load()});o.v=v})();return o}
 // Usa un video este cuadro: lo mantiene en marcha y enganchado al ritmo (tiempos por vuelta; 0 = velocidad normal)
-function usa(n,tiempos=0){const o=video(n),v=o.v;o.uso=cuadro;if(!v)return o;if(v.paused)pon(v);if(v.readyState<2)return o;
+function usa(n,tiempos=0){const o=video(n),v=o.v;o.uso=cuadro;if(!v)return o;if(v.paused&&!(retenida&&o.quieta))pon(v);if(v.readyState<2)return o;
+ if(retenida&&tiempos!==8&&n.startsWith('calle')){if(!o.quieta){o.quieta=true;v.pause();v.currentTime=.045}}   // mientras se monta la calle, el video espera en su primer cuadro
+ else 
  if(tiempos){const d=v.duration,quiere=(R.tiempo/tiempos)%1;let e=quiere-v.currentTime/d;e-=Math.round(e);const r=cl(d/(tiempos*60/R.bpm)*(1+cl(e*2.5,-.35,.35)),.25,4);if(Math.abs(v.playbackRate-r)>.02)v.playbackRate=r}
  if(quieto&&v.currentTime===0&&!v.seeking)v.currentTime=.5;
  const nuevo=v.currentTime>0&&!v.seeking&&v.currentTime!==o.last;
@@ -280,10 +282,11 @@ const fondoN=n=>n==='calle'&&calleN()==='calle_v'?-1:FONDO[n];
 const zoom=n=>H>W&&n!=='calle'&&n!=='paella'?(n==='webi'?1.35:1.12):1;
 function pinta(ms){requestAnimationFrame(pinta);const t=ms/1000,dt=cl(t-t0,.001,.1);t0=t;const s=donde();if(!ok){late(t,dt);ui.cuadro(t,s.cab);return}
  const g=late(t,dt);ui.cuadro(t,s.cab);if(!s.ver||!via)return;
- cuadro++;mide();vigila(dt);
+ cuadro++;mide();if(!obra.viva)vigila(dt);
  if(g){if(act==='vasca')mV.golpe();if(act==='vasca2')mV2.golpe();if(!quieto&&suena){seed=mixv<1?seed:Math.random()*99;brk=Math.max(brk,act==='calle'&&s.txt>0?.03:0)}}
  for(const n in FX)FX[n]=cl(FX[n]+(on[n]?dt:-dt));
  brk*=Math.exp(-dt*7);if(brk<.002)brk=0;mixv=Math.min(1,mixv+dt*2.6);
  const b=dibuja(act),a=mixv<1&&ant!==act?dibuja(ant):b;if(!b.hecho)mixv=Math.min(mixv,.0);
  pasa('salida',[b.hecho?a:F['s_'+ant]||b,b,tText],null,{mixv,seed,brk,txt:s.txt,base,dim:s.dim,k:act==='calle'?calle.k:R.bombo,t:t%600,uAsp:[W/H,a.w/a.h,b.w/b.h,0],uZ:[zoom(ant),zoom(act)],uTilt:[tilt.x,tilt.y],uFon:[fondoN(ant),fondoN(act)]});
+ if(obra.viva)obra.pinta(t,dt);
  if(cuadro%30===0)recoge()}

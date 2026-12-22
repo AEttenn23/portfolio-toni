@@ -68,34 +68,17 @@ const toque=e=>{if(e.type!=='keydown'){desbloquea();if(!oyendo&&!pedido)pideSens
 for(const n of['touchend','click','keydown'])addEventListener(n,toque,{passive:true});
 $('#play').onclick=()=>{primera=false;suena?calla():toca()};
 
-// ---------- Carga: la calle se enciende desde el fondo hacia ti ----------
-// Una luz sale del punto de fuga y avanza por el suelo (esa es la barra) y las ventanas se encienden a su paso
-const cal=$('#cal'),nom=tit.find(o=>o.e.closest('#puerta'));
-const obra=(()=>{const x=cal.getContext('2d'),d=Math.min(devicePixelRatio||1,2),w=cal.width=Math.round(innerWidth*d),h=cal.height=Math.round(innerHeight*d),vert=h>w,cx=w/2,hy=h*(vert?.60:.64),f=vert?w*.62:h*.62,Z0=.8,Z1=15,S=-.34;
- let r=7;const az=()=>(r=(r*16807)%2147483647)/2147483647,X=(a,z)=>cx+a*f/z,Y=(b,z)=>hy-b*f/z;
- const cara=(c,l,z,q,b,t)=>{c.beginPath();c.moveTo(X(l,z),Y(b,z));c.lineTo(X(l,q),Y(b,q));c.lineTo(X(l,q),Y(t,q));c.lineTo(X(l,z),Y(t,z));c.closePath()};
- const base=document.createElement('canvas');base.width=w;base.height=h;const b=base.getContext('2d');b.fillStyle='#000';b.fillRect(0,0,w,h);const ven=[];
- for(const l of[-1,1]){const ed=[];for(let z=Z0*.6;z<Z1;){const q=Math.min(Z1,z*(1.18+az()*.16));ed.push([z,q,1.5+az()*2.3]);z=q}
-  for(const[z,q,t]of ed.reverse()){cara(b,l,z,q,S,t);b.fillStyle='#04070b';b.fill();b.strokeStyle='rgba(156,211,250,.16)';b.lineWidth=d*.7;b.stroke();
-   const n=5,al=.15;for(let i=0;i<n;i++)for(let y=S+.2;y<t-.14;y+=al){const a=z*Math.pow(q/z,(i+.18)/n),e=z*Math.pow(q/z,(i+.78)/n);if(az()<.42)continue;ven.push({l,a,e,y,t:y+al*.62,p:cl(Math.log(Z1/a)/Math.log(Z1/Z0)+(az()-.5)*.16,.02,.97),v:.25+az()*.75,on:0})}}}
- ven.sort((a,b)=>a.p-b.p);let i=0;const vivas=[];
- return{hy:hy/h,pinta(p,t){for(;i<ven.length&&ven[i].p<=p;i++){ven[i].on=t;vivas.push(ven[i])}
-  x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(base,0,0);
-  for(const o of vivas){const u=t-o.on,k=u<.09?1:u<.15?.1:o.v*.62+.6*Math.exp(-(u-.15)*5);x.globalAlpha=Math.min(1,k)*cl(1.25-o.a/Z1*.7);x.fillStyle=u<.35?'#fff':'#9cd3fa';cara(x,o.l,o.a,o.e,o.y,o.t);x.fill()}
-  x.globalAlpha=1;x.globalCompositeOperation='lighter';
-  // reflejo largo en el suelo: un nucleo fino y un halo ancho que se pierde por los lados
-  const zp=Z1*Math.pow(.42/Z1,p),yp=Y(S,zp);
-  for(const[a,k]of[[.10,.07],[.055,.12],[.026,.26],[.009,1]]){const g=x.createLinearGradient(0,hy,0,yp+1);g.addColorStop(0,`rgba(255,255,255,${k})`);g.addColorStop(1,`rgba(156,211,250,${k*.8})`);x.fillStyle=g;x.beginPath();x.moveTo(X(-a,Z1),Y(S,Z1));x.lineTo(X(a,Z1),Y(S,Z1));x.lineTo(X(a,zp),yp);x.lineTo(X(-a,zp),yp);x.closePath();x.fill()}
-  const R0=Math.max(w,h)*(.08+.34*p),q=x.createRadialGradient(cx,hy,0,cx,hy,R0);q.addColorStop(0,`rgba(255,255,255,${.35+.65*p})`);q.addColorStop(.12,`rgba(190,226,255,${.18+.42*p})`);q.addColorStop(1,'rgba(60,120,220,0)');x.fillStyle=q;x.fillRect(cx-R0,hy-R0,R0*2,R0*2);
-  return{y:yp/d,s:X(.03,zp)/d}}}})();
-cal.style.transformOrigin=`50% ${obra.hy*100}%`;
-if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false;via=true;if(ok)precarga('calle');
-(function carga(ms){if(B.classList.contains('dentro'))return;const t=(ms||0)/1000,dt=Math.min(.1,t-tC);tC=t;
- // Avance real: la musica, los datos del video de la calle y, al final, que el video este en marcha
- const ya=performance.now()-tE,m=!!window.MUSICA_B64,c=vids[PRE.calle[0]],baja=c&&c.rec?Math.min(1,c.rec/(c.tot||5.5e6)):0,lista=(m||ya>6000)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),quiere=lista||ya>15000?1:.05+(m?.12:0)+baja*.75;
- pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*1.1)));const pc=Math.round(pv*100),o=obra.pinta(pv,t),e=$('#pct');e.textContent=pc;e.style.transform=`translate(${(o.s+10).toFixed(1)}px,${o.y.toFixed(1)}px) translateY(-100%)`;$('#barra').setAttribute('aria-valuenow',pc);
+// ---------- Carga: la calle se monta con particulas (carga.js) y se convierte en el visual ----------
+const nom=tit.find(o=>o.e.closest('#puerta'));retenida=ok&&!quieto;
+if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false,nube=false;via=true;obra.trae().finally(()=>{nube=true;if(ok)precarga('calle')});
+(function carga(ms){const t=(ms||0)/1000,dt=Math.min(.1,Math.max(0,t-tC));tC=t;
+ if(B.classList.contains('dentro')){obra.rev=Math.min(1,obra.rev+dt/1.5);if(obra.rev<1&&obra.viva)requestAnimationFrame(carga);else obra.suelta();return}
+ if(obra.lista)$('#puerta').style.background='none';
+ // Avance real: la nube, la musica, los datos del video de la calle y, al final, que el video tenga imagen
+ const ya=performance.now()-tE,m=!!window.MUSICA_B64,c=vids[PRE.calle[0]],baja=c&&c.rec?Math.min(1,c.rec/(c.tot||5.5e6)):0,lista=(m||ya>6000)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),quiere=lista||ya>15000?1:.10+(m?.10:0)+baja*.72;
+ if(nube||ya>5000)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.30:1.1))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;if(obra.fuga)e.style.top=(100-obra.fuga*100+4).toFixed(1)+'%';$('#barra').setAttribute('aria-valuenow',pc);
  while(sueltos<libres.length&&pv>=(sueltos+1)/(libres.length+.5))sueltas.set(nom.c[libres[sueltos++]],0);
- if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);setTimeout(entra,420)}
+ if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);setTimeout(()=>{retenida=false;entra()},120)}
  requestAnimationFrame(carga)})();
 
 // ---------- Contacto ----------

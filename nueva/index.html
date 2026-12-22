@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="media/favicon.png">
 <link rel="preload" href="media/a_calle_v.jpg" as="image" media="(max-width:760px) and (orientation:portrait)">
+<link rel="preload" href="media/nube.bin" as="fetch" crossorigin>
 <link rel="preload" href="media/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(media/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -36,12 +37,12 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <style>
-#puerta{position:fixed;inset:0;z-index:50;overflow:hidden;background:#000;transition:background .1s .45s}#cal{position:absolute;inset:0;width:100%;height:100%}
+#puerta{position:fixed;inset:0;z-index:50;overflow:hidden;background:#000}
 #puerta .tt{position:absolute;left:0;right:0;top:27%;translate:0 -50%;text-align:center;font-size:clamp(50px,12vw,190px);transition:opacity .25s}#puerta .tt>span{margin:0}
-#pct{position:absolute;left:0;top:0;font:500 clamp(22px,2.6vw,34px)/1 var(--mo);letter-spacing:-.05em}#puerta .av{position:absolute;left:var(--g);right:var(--g);bottom:calc(18px + var(--sb));text-align:center;text-shadow:0 0 8px #000,0 0 2px #000}
-.dentro #puerta{pointer-events:none;background:transparent}.dentro #puerta>:not(#cal){opacity:0}.dentro #cal{transform:scale(7);opacity:0;transition:transform 1.05s cubic-bezier(.55,0,.8,.45),opacity .6s .45s}
+#pct{position:absolute;left:0;right:0;top:70%;text-align:center;font:500 clamp(20px,2vw,28px)/1 var(--mo);letter-spacing:-.05em;text-shadow:0 0 12px #000,0 0 3px #000;transition:opacity .25s}#puerta .av{position:absolute;left:var(--g);right:var(--g);bottom:calc(18px + var(--sb));text-align:center;text-shadow:0 0 8px #000,0 0 2px #000}
+main{transition:opacity .9s .25s}.carga main,.carga header{opacity:0}.dentro #puerta{pointer-events:none;background:none}.dentro #puerta>*{opacity:0}
 </style>
-<div id="puerta"><canvas id="cal" aria-hidden="true"></canvas>
+<div id="puerta">
   <div class="tt" data-t aria-label="Rotu Roto"><span>Rotu Roto</span></div>
   <div id="barra" class="sr" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"></div><span id="pct" aria-hidden="true">0</span>
   <p class="av m dim">Hay luces que parpadean fuerte</p>
@@ -86,7 +87,7 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 @media(max-width:760px){#yo .g1{margin-left:0}#srv li{grid-template-columns:1fr;gap:8px;padding:22px 0;min-height:200px;align-content:end}#srv i{opacity:.5;transform:none}#srv li:hover i{opacity:.75}#srv h3{font-size:13vw}#pre{grid-template-columns:1fr;gap:26px}}
 </style>
 <section class="o" id="yo"><h2 class="tt" data-t aria-label="Soy Toni Díaz y hago visuales"><span style="--e:0">Soy Toni Díaz</span><span style="--e:1.5">y hago</span><span style="--e:0.6">visuales</span></h2>
-  <p class="g1">He trabajado en el desarrollo de aplicaciones para músicos y en videojuegos. Ahora hago visuales reactivos para salas que no siempre pueden disponer de un VJ, loops para VJs y visualizers para artistas.</p>
+  <p class="g1">También soy VJ. He desarrollado aplicaciones para academias de música y he trabajado en videojuegos. Ahora hago visuales reactivos para salas que no siempre pueden disponer de un VJ, loops para VJs y visualizers para artistas.</p>
   <ul id="srv"><li><i style="background-image:url(media/a_calle.jpg)"></i><span class="m dim">Visuales reactivos</span><h3>Salas</h3><p>Reaccionan solos a lo que suene, también las noches sin VJ. La sala no necesita TouchDesigner.</p></li>
   <li><i style="background-image:url(media/playa.jpg)"></i><span class="m dim">Loops</span><h3>VJs</h3><p>Packs de loops listos para mezclar en tu sesión.</p></li>
   <li><i style="background-image:url(media/a_webi.jpg)"></i><span class="m dim">Visualizers</span><h3>Artistas</h3><p>Una pieza a medida para lanzar tu canción.</p></li></ul>
@@ -125,9 +126,10 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
   <div class="bt ig"><canvas aria-hidden="true"></canvas><a href="https://www.instagram.com/rotu_roto/"><span class="m">Instagram<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b>@rotu_roto</b></a></div><small>© 2026 Rotu Roto</small></div>
 </section>
 </main>
-<script src="shaders.js?v=8"></script>
-<script src="visual.js?v=8"></script>
-<script src="interfaz.js?v=8"></script>
+<script src="shaders.js?v=9"></script>
+<script src="visual.js?v=9"></script>
+<script src="carga.js?v=9"></script>
+<script src="interfaz.js?v=9"></script>
 <script src="musica.js" async></script>
 </body>
 </html>
