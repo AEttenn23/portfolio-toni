@@ -63,8 +63,8 @@ vec2 pant(vec3 X){float L=length(X),th=acos(clamp(X.z/L,-1.0,1.0)),r=2.0*FO*sin(
 vec3 tono(vec2 u){u=clamp(u,vec2(0.001),vec2(0.999));return texture(sTD2DInputs[0],vec2(u.x*0.7142857,u.y)).rgb;}
 float dist(vec2 u){u=(floor(clamp(u,vec2(0.0),vec2(0.999))*vec2(432.0,768.0))+0.5)/vec2(432.0,768.0);float d=texture(sTD2DInputs[0],vec2(0.7142857+u.x*0.2857143,u.y)).g;return d<0.05?400.0:25.0*(1.0/d-1.0);}
 void main(){vec2 u=vUV.xy;float k=uK.x;
- vec3 d=rayo((u-vec2(0.5,0.46))/1.05+vec2(0.5,0.46));
- float ya=uCam.w,pi=-uCam.y*0.06;
+ vec3 d=rayo((u-vec2(0.5,0.46))/1.10+vec2(0.5,0.46));
+ float ya=uCam.w,pi=uCam.y*0.28;
  d=vec3(d.x*cos(ya)+d.z*sin(ya),d.y,-d.x*sin(ya)+d.z*cos(ya));d=vec3(d.x,d.y*cos(pi)+d.z*sin(pi),-d.y*sin(pi)+d.z*cos(pi));
  // avanza por el rayo; solo vale el choque si la superficie esta dentro del ultimo paso. Si no, el rayo va por detras de un edificio y sigue hasta el fondo
  vec3 o=uCam.xyz;const vec3 UP=vec3(0.0,0.99619,0.08716);float caida=-dot(d,UP),w1=0.13,w=w1,wa=w1,La=0.0,D;bool dio=false;
@@ -72,8 +72,13 @@ void main(){vec2 u=vUV.xy;float k=uK.x;
  else for(int i=1;i<=36;i++){float f=1.0-float(i)/36.0;w=max(w1*f*f,1.0/390.0);vec3 X=o+d/w;float L=length(X);D=dist(pant(X));if(L>=D&&D>=La*0.80){dio=true;break;}wa=w;La=L;}
  if(dio)for(int i=0;i<6;i++){float m=0.5*(w+wa);vec3 X=o+d/m;if(length(X)>=dist(pant(X)))w=m;else wa=m;}
  vec2 q=pant(o+d/w),p=1.0/vec2(1080.0,1920.0);
+ if(!dio&&caida<=0.078){float Dq=dist(q);   // zona que en el render tapaba un edificio: se rellena con lo primero que hay detras, al lado
+  if(Dq<200.0)for(int i=1;i<=24;i++){float e=float(i)*0.007;if(dist(q+vec2(e,0.0))>Dq*1.4){q.x+=e+0.012;break;}if(dist(q-vec2(e,0.0))>Dq*1.4){q.x-=e+0.012;break;}}}
+ if(caida<0.02){float D0=dist(q)*0.62;vec2 g=vec2(0.0);   // junto a un tejado, el cielo se toma un poco mas lejos: asi no deja flecos
+  for(int i=1;i<=2;i++){float s=float(i);vec2 a=vec2(0.0085*s,0.0),b=vec2(0.0,0.0048*s);if(dist(q+a)<D0)g-=a/s;if(dist(q-a)<D0)g+=a/s;if(dist(q+b)<D0)g-=b/s;if(dist(q-b)<D0)g+=b/s;}q+=g*1.5;}
+ vec2 fu=max(-q,q-1.0);float bor=1.0-smoothstep(-0.02,0.07,max(fu.x,fu.y*0.6));
  vec3 c=tono(q),s=tono(q+vec2(p.x,0.0))+tono(q-vec2(p.x,0.0))+tono(q+vec2(0.0,p.y))+tono(q-vec2(0.0,p.y));
- c=max(c+(c-s*0.25)*0.7,0.0);float az=max(c.b-max(c.r,c.g),0.0);
+ c=max(c+(c-s*0.25)*0.7,0.0)*bor;float az=max(c.b-max(c.r,c.g),0.0);
  c+=az*vec3(-0.2,0.05,0.9)*(uN.y-1.0);
  c*=mix(0.80,1.22,k)*mix(0.35,1.0,min(uN.x,1.0))*(1.0+max(uN.x-1.0,0.0)*0.6);
  float l=dot(c,vec3(0.333));c+=c*smoothstep(0.35,0.9,l)*0.5*(uN.z-1.0+0.4*k);
@@ -89,7 +94,7 @@ float cerca(vec2 q,float tipo){
  if(tipo<0.5){vec2 d=(q-vec2(0.5,0.335))*vec2(1.78,1.0);return 1.5*length(d)-0.10;}              // calle: la distancia al punto de fuga es la cercania
  vec2 d=(q-vec2(0.5,0.45))*vec2(1.78,1.0);float p=exp(-dot(d,d)/0.11);
  return tipo<1.5?0.95*p-0.25:0.55*p+0.75*(1.0-q.y)-0.35;}
-vec3 toma(int i,vec2 u,float a,float z){float s=uAsp.x;vec2 q=u-0.5;if(z>1.0)q=(q-vec2(0.0,0.09))*z;if(s>a)q.y*=a/s;else q.x*=s/a;q=q/1.05+0.5;float tp=i==0?uFon.x:uFon.y;vec2 q0=q;q+=uTilt*cerca(q0,tp)*vec2(0.085,0.06);q+=uTilt*cerca(q,tp)*vec2(0.012,0.008);
+vec3 toma(int i,vec2 u,float a,float z){float s=uAsp.x;vec2 q=u-0.5;if(z>1.0)q=(q-vec2(0.0,0.09))*z;if(s>a)q.y*=a/s;else q.x*=s/a;q=q/1.05+0.5;float tp=i==0?uFon.x:uFon.y;vec2 q0=q;q+=uTilt*cerca(q0,tp)*vec2(0.15,0.08);q+=uTilt*cerca(q,tp)*vec2(0.012,0.008);
  vec3 c=i==0?texture(sTD2DInputs[0],q).rgb:texture(sTD2DInputs[1],q).rgb;return z>1.0?c*smoothstep(0.0,0.10,q.y)*smoothstep(1.0,0.92,q.y):c;}
 void main(){vec2 uv=vUV.st;float n1=floor(uv.y*9.0+h1(seed)*3.0),n2=floor(uv.y*34.0);
  float sl=(h1(n1+seed)-0.5)*step(0.45,h1(n1*3.1+seed))+(h1(n2+seed*1.7)-0.5)*0.5*step(0.72,h1(n2*1.3+seed));vec2 us=uv+vec2(sl*brk,0.0);
@@ -187,7 +192,7 @@ const mV=motor(VASCA),mV2=motor(VASCA2),mL=motor(LOOPS.map((_,i)=>i));
 // ---------- Visuales ----------
 const difumina=(src,n,sig)=>{const a=fb(n+'1',320,180,true),b=fb(n,320,180,true);pasa('gauss',[src],a,{uG:[1/320,0,sig]});return pasa('gauss',[a],b,{uG:[0,1/180,sig]})};
 // Camara virtual de la calle: movil, raton o dedo, mas un poco de camara en mano y un empujon hacia delante con el bombo
-function camara(){if(quieto)return[0,0,0,0];const c=M.camara,t=t0,g=calle.k**2,x=tilt.x*1.5+c*(Math.sin(t*1.1)*.06+Math.sin(t*47)*.02*g);return[x,-tilt.y*.16+c*(Math.cos(t*.9)*.02+Math.cos(t*53)*.012*g),c*.22*g,tilt.x*.035]}
+function camara(){if(quieto)return[0,0,0,0];const c=M.camara,t=t0,g=calle.k**2,x=tilt.x*3.2+c*(Math.sin(t*1.1)*.06+Math.sin(t*47)*.02*g);return[x,-tilt.y*.30+c*(Math.cos(t*.9)*.02+Math.cos(t*53)*.012*g),c*.22*g,tilt.x*.11]}
 const V={
  calle(dst){const cn=calleN();if(cn==='calle_v'){const a=usa(cn,14);if(!listo(a))return false;pasa('calle_v',[a.x],dst,{uK:[calle.k,t0%600,0,0],uN:[M.luces,M.cielo,M.blanco,0],uCam:camara()});return true}
   const a=usa(cn),c=usa('cielo');if(!listo(a))return false;if(listo(c)&&cuadro%15===0)tinte(c.v);

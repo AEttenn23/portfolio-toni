@@ -19,7 +19,7 @@ let golA=0;function letras(){const t=performance.now();for(const[c,f]of sueltas)
 const meta={x:0,y:0},prof=[...document.querySelectorAll('[data-p]')].map(e=>({e,p:+e.dataset.p})),mov=$('[data-mover]');let sensor=false,cero=null;
 const tactil=matchMedia('(pointer:coarse)').matches;
 function gira(e){if(e.gamma===null||e.beta===null)return;const a=(screen.orientation&&screen.orientation.angle)||0;let x=e.gamma,y=e.beta;if(a===90){x=e.beta;y=-e.gamma}else if(a===270){x=-e.beta;y=e.gamma}
- if(!cero){cero={x,y};}if(!sensor){sensor=true;mueveTxt()}cero.x+=(x-cero.x)*.006;cero.y+=(y-cero.y)*.006;meta.x=cl((x-cero.x)/16,-1,1);meta.y=cl((y-cero.y)/16,-1,1)}
+ if(!cero){cero={x,y};}if(!sensor){sensor=true;mueveTxt()}cero.x+=(x-cero.x)*.0006;cero.y+=(y-cero.y)*.0015;meta.x=cl((x-cero.x)/15,-1,1);meta.y=cl((y-cero.y)/15,-1,1)}
 // Permiso del sensor. En la web propia lo pide el iPhone; en claude.ai hay que pedirselo antes a la pagina, y en la app de Claude no existe
 let estM=window.claude&&claude.use?'espera':'granted',permisos=null;
 if(estM==='espera')(async()=>{try{permisos=await claude.use('permissions');estM=permisos?await permisos.state('motion'):'unavailable'}catch(e){estM='unavailable'}if(estM==='granted'&&B.classList.contains('dentro')&&!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission))oye();mueveTxt()})();
@@ -36,7 +36,7 @@ let dedo=null,espera=0;
 for(const z of document.querySelectorAll('.s')){z.addEventListener('pointerdown',e=>{if(e.target.closest('a,button,label'))return;dedo={x:e.clientX,m:meta.x};espera=setTimeout(()=>{ui.pulsa=!quieto},280)});z.addEventListener('contextmenu',e=>e.preventDefault())}
 addEventListener('pointermove',e=>{if(dedo&&e.pointerType!=='mouse'){const d=e.clientX-dedo.x;if(Math.abs(d)>8)clearTimeout(espera);if(!sensor)meta.x=cl(dedo.m-d/innerWidth*2.4,-1,1)}},{passive:true});
 const suel=()=>{clearTimeout(espera);dedo=null;if(ui.pulsa){ui.pulsa=false;brk=.12;R.bombo=1;calle.k=1}};addEventListener('pointerup',suel);addEventListener('pointercancel',suel);
-let tA=0;function escena(t){const dt=Math.min(.1,t-tA);tA=t;const f=Math.min(1,dt*5);if(!sensor&&tactil&&!dedo){meta.x=quieto?0:Math.sin(t*.5)*.45;meta.y=quieto?0:Math.cos(t*.37)*.25}
+let tA=0;function escena(t){const dt=Math.min(.1,t-tA);tA=t;const f=Math.min(1,dt*9);if(!sensor&&tactil&&!dedo){meta.x=quieto?0:Math.sin(t*.5)*.45;meta.y=quieto?0:Math.cos(t*.37)*.25}
  tilt.x+=((quieto?0:meta.x)-tilt.x)*f;tilt.y+=((quieto?0:-meta.y)-tilt.y)*f;for(const o of prof){const v=o.e.parentNode===secc;if(v)o.e.style.transform=`translate(${(-tilt.x*o.p*(chico?12:26)).toFixed(1)}px,${(tilt.y*o.p*(chico?10:18)).toFixed(1)}px)`}}
 
 // ---------- Mesa ----------
