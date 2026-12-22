@@ -47,17 +47,20 @@ void main(){float u=uCara>0.5?vP.y:vP.x,z=vP.z,s=h(vec2(uB.z,3.0));vec2 c=vec2(m
  float ven=step(0.20,k.x)*step(k.x,0.80)*step(0.30,k.y)*step(k.y,0.86),luz=h(i+uB.z),l;
  if(uCara>0.5)l=mix(1.0,luz>0.66?0.85:0.05,max(step(0.6,h(vec2(uB.z,9.0))),smoothstep(60.0,34.0,vD))*ven*cerca);
  else{l=s>0.62?0.98:0.36+0.24*s;l=mix(l,luz>0.70?1.0:0.02,ven*mix(0.35,1.0,cerca));l=mix(l,0.95,step(k.y,0.16)*0.6*cerca);}
- l*=0.80+0.35*uGolpe;f=vec4(l*(uEsp>0.5?0.62:1.0)*mix(1.0,0.72,smoothstep(40.0,170.0,vD)),1.0,0.0,1.0);}`;
+ l*=0.80+0.35*uGolpe;f=vec4(l*(uEsp>0.5?0.62:1.0)*mix(1.0,0.75,smoothstep(40.0,170.0,vD))+0.62*(1.0-exp(-max(vD-25.0,0.0)/85.0))*(uEsp>0.5?0.35:1.0),1.0,0.0,1.0);}`;
  // La senal: cinta mal sintonizada. Lineas que se desplazan, luz que se corre a la derecha, blancos quemados y punteado de color del video compuesto
  SH.obra_senal=`uniform vec4 uS,uL;uniform vec2 uTi;   // avance, revelado, tiempo, golpe | punto de fuga x y, aspecto, suelo de las letras
 float h(float n){return fract(sin(n*12.9898)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(float x){float i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(h(i),h(i+1.0),f);}
-vec3 paleta(float y){vec3 c=mix(vec3(0.030,0.018,0.085),vec3(0.008,0.21,0.40),smoothstep(0.02,0.22,y));c=mix(c,vec3(0.36,0.27,0.62),smoothstep(0.27,0.38,y));c=mix(c,vec3(0.44,0.76,0.90),smoothstep(0.38,0.54,y));c=mix(c,vec3(0.74,0.95,0.97),smoothstep(0.54,0.70,y));return mix(c,vec3(0.98,0.96,1.0),smoothstep(0.70,0.84,y));}
+// Los colores salen del render: negro, pizarra y azul hielo en los edificios; azul noche que se aclara hasta gris palido en el cielo
+vec3 paleta(float y,float cielo){
+ vec3 e=mix(vec3(0.010,0.011,0.015),vec3(0.088,0.094,0.106),smoothstep(0.0,0.26,y));e=mix(e,vec3(0.29,0.33,0.38),smoothstep(0.24,0.50,y));e=mix(e,vec3(0.62,0.74,0.83),smoothstep(0.48,0.78,y));e=mix(e,vec3(0.90,0.93,0.95),smoothstep(0.80,1.0,y));
+ vec3 c=mix(vec3(0.003,0.010,0.022),vec3(0.022,0.090,0.215),smoothstep(0.02,0.24,y));c=mix(c,vec3(0.25,0.35,0.51),smoothstep(0.22,0.44,y));c=mix(c,vec3(0.64,0.68,0.72),smoothstep(0.42,0.70,y));c=mix(c,vec3(0.93,0.94,0.95),smoothstep(0.76,1.0,y));return mix(e,c,cielo);}
 float fuente(vec2 q){vec4 c=texture(sTD2DInputs[0],q);vec2 d=(q-uL.xy)*vec2(uL.z,1.0);float r=length(d),g=uS.x*(0.60*exp(-abs(d.x)*9.0-d.y*d.y*2600.0)+0.55*exp(-r*r*380.0)+0.25*exp(-r*7.0));
- float cielo=0.11+0.12*uS.x*vn(q.x*13.0+floor(uS.z*1.5)*0.2)*smoothstep(-0.05,0.35,q.y-uL.y)+0.06*uS.x;if(q.y<uL.y)cielo=0.05+0.55*exp(-abs(d.x)*12.0)*exp(d.y*3.0)*uS.x;
- float l=max(mix(cielo,c.r,clamp(c.g,0.0,1.0)),g);
+ float al=max(q.y-uL.y,0.0),cielo=0.07+uS.x*(0.16+0.56*exp(-al*(uL.z<1.0?4.6:2.4))+0.07*vn(q.x*13.0+floor(uS.z*1.5)*0.2))*smoothstep(0.62,0.30,al*(uL.z<1.0?1.0:0.55));if(q.y<uL.y)cielo=0.02+0.50*exp(-abs(d.x)*12.0)*exp(d.y*3.0)*uS.x;
+ float l=max(mix(cielo,c.r*mix(0.80,0.56,smoothstep(0.35,1.0,uS.x)),clamp(c.g,0.0,1.0)),g);
  // nombre y numero, dentro de la senal: r = letra, g = sombra que la separa del fondo
- vec2 k=q+uTi;vec4 e=texture(sTD2DInputs[2],k);l=max(mix(l,0.03,clamp(e.g*1.5,0.0,1.0)*0.92),e.r);float dl=uL.w-k.y;
+ vec2 k=q+uTi;vec4 e=texture(sTD2DInputs[2],k);l=max(mix(l,0.03,clamp(e.g*1.5,0.0,1.0)*0.92),e.r*0.70);float dl=uL.w-k.y;
  if(dl>0.0)l=max(l,texture(sTD2DInputs[2],vec2(k.x+sin(k.y*190.0+uS.z*2.4)*(0.002+dl*0.03),uL.w+dl*1.15)).r*0.52*exp(-dl*6.0));
  return l;}
 void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=floor(uv.y*R.y*0.5),sal=floor(t/3.0),mal=mix(1.0,0.20,smoothstep(0.1,0.95,uS.x))*(1.0-uS.y);
@@ -70,14 +73,14 @@ void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=fl
  float an=mix(26.0,120.0,h(ln*0.77+2.0));vec2 bl=vec2(floor(uv.x*R.x/an+h(ln)*7.0),floor(ln/mix(1.0,3.0,h(floor(ln/3.0)))));float pega=step(1.0-0.55*mal-0.10*(1.0-uS.y),h2(bl+sal*0.37));
  vec4 a=texture(sTD2DInputs[1],uv+vec2((h2(bl+3.1)-0.75)*0.075*(0.25+mal),0.0));L=mix(L,max(L*0.55,a.a*0.985),pega*0.85*(1.0-uS.y));
  // rayitas sueltas en el cielo
- float cel=floor(uv.x*R.x/mix(9.0,26.0,h(ln*1.7))+h(ln)*9.0+t*0.5);L=max(L,step(0.993-0.035*mal-0.02*smoothstep(0.6,1.0,uv.y),h2(vec2(cel,ln+sal*13.0)))*(0.34+0.4*h(cel)));
- float y=smoothstep(0.03,0.80,L);vec3 c=paleta(y);
- c=mix(c,paleta(clamp(C*1.05,0.0,1.0))*vec3(0.92,0.95,1.10),0.28);
+ float cel=floor(uv.x*R.x/mix(9.0,26.0,h(ln*1.7))+h(ln)*9.0+t*0.5);L=max(L,step(0.993-0.035*mal-0.02*smoothstep(0.6,1.0,uv.y),h2(vec2(cel,ln+sal*13.0)))*(0.26+0.32*h(cel)));
+ float y=smoothstep(0.0,0.92,L),cie=(1.0-clamp(texture(sTD2DInputs[0],q).g,0.0,1.0))*(1.0-clamp(texture(sTD2DInputs[2],q+uTi).g*1.5,0.0,1.0));cie*=smoothstep(-0.01,0.01,q.y-uL.y);vec3 c=paleta(y,cie);
+ c=mix(c,paleta(clamp(C*1.05,0.0,1.0),cie),0.28);
  // punteado del video compuesto en los tonos medios
  float x=floor(uv.x*R.x),ph=x*1.5708+floor(ln/6.0)*1.3+t*1.5708,med=smoothstep(0.16,0.45,y)*smoothstep(0.96,0.62,y),b=abs(L-C)*2.2;
- vec3 iris=vec3(sin(ph),sin(ph+2.2),sin(ph+4.3));c+=iris*(0.26*med+0.22*clamp(b,0.0,1.0));
- float hp=h2(vec2(floor(x/4.0),floor(ln/4.0))+floor(sal*0.5)),pt=step(0.66,hp)*med*step(0.0,sin(ph));c=mix(c,hp>0.90?vec3(0.90,0.82,0.30):vec3(0.80,0.20,0.20),pt*0.62);
- c*=0.93+0.07*mod(ln,2.0);c+=(h2(uv*R+t)-0.5)*0.07;fragColor=vec4(clamp(c,0.0,1.0),L);}`;
+ vec3 iris=vec3(sin(ph),sin(ph+2.2),sin(ph+4.3));c+=iris*(0.085*med+0.11*clamp(b,0.0,1.0));
+ float hp=h2(vec2(floor(x/4.0),floor(ln/4.0))+floor(sal*0.5)),pt=step(0.66,hp)*med*step(0.0,sin(ph));c=mix(c,hp>0.90?vec3(0.42,0.36,0.26):vec3(0.10,0.20,0.50),pt*0.45);
+ c*=0.93+0.07*mod(ln,2.0);c+=(h2(uv*R+t)-0.5)*0.055;fragColor=vec4(clamp(c,0.0,1.0),L);}`;
  // Al final la senal se engancha linea a linea y debajo aparece el visual
  SH.obra_pon=`uniform vec4 uS,uL;float h(float n){return fract(sin(n*12.9898)*43758.5453);}void main(){vec2 u=vUV.st;float l=floor(u.y*110.0),d=length((u-uL.xy)*vec2(uL.z,1.0)),th=h(l)*0.45+h(floor(l/7.0)+5.0)*0.25+d*0.22;float a=uS.y<=0.0?1.0:1.0-smoothstep(th,th+0.10,uS.y*1.05);
  vec3 c=texture(sTD2DInputs[0],u).rgb;c*=smoothstep(0.0,0.10,uS.x);fragColor=vec4(c*a,a);}`;
