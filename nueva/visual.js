@@ -60,25 +60,24 @@ SH.calle_v=`uniform vec4 uK,uN,uCam;   // uCam: x lateral, y altura, z avance (m
 const vec2 SEN=vec2(20.25,36.0);const float FO=14.97;
 vec3 rayo(vec2 u){vec2 m=(u-0.5)*SEN;float r=length(m),th=2.0*asin(min(r/(2.0*FO),0.999));return vec3(r>1e-5?m/r*sin(th):vec2(0.0),cos(th));}
 vec2 pant(vec3 X){float L=length(X),th=acos(clamp(X.z/L,-1.0,1.0)),r=2.0*FO*sin(th*0.5),n=length(X.xy);return (n>1e-6?X.xy/n*r:vec2(0.0))/SEN+0.5;}
-vec3 tono(vec2 u){u=clamp(u,vec2(0.001),vec2(0.999));return texture(sTD2DInputs[0],vec2(u.x*0.7142857,u.y)).rgb;}
-float dist(vec2 u){u=(floor(clamp(u,vec2(0.0),vec2(0.999))*vec2(432.0,768.0))+0.5)/vec2(432.0,768.0);float d=texture(sTD2DInputs[0],vec2(0.7142857+u.x*0.2857143,u.y)).g;return d<0.05?400.0:25.0*(1.0/d-1.0);}
+vec3 tono(vec2 u){u=1.0-abs(1.0-abs(u));u=clamp(u,vec2(0.001),vec2(0.999));return texture(sTD2DInputs[0],vec2(u.x*0.625,u.y)).rgb;}
+vec3 plano(vec2 u){u=clamp(u,vec2(0.006),vec2(0.994));return texture(sTD2DInputs[0],vec2(0.625+u.x*0.25,u.y*0.4)).rgb;}   // el fondo sin edificios
+float dist(vec2 u){u=(floor(clamp(u,vec2(0.0),vec2(0.999))*vec2(648.0,1152.0))+0.5)/vec2(648.0,1152.0);float d=texture(sTD2DInputs[0],vec2(0.625+u.x*0.375,0.4+u.y*0.6)).g;return d<0.05?400.0:25.0*(1.0/d-1.0);}
 void main(){vec2 u=vUV.xy;float k=uK.x;
  vec3 d=rayo((u-vec2(0.5,0.46))/1.10+vec2(0.5,0.46));
  float ya=uCam.w,pi=uCam.y*0.28;
  d=vec3(d.x*cos(ya)+d.z*sin(ya),d.y,-d.x*sin(ya)+d.z*cos(ya));d=vec3(d.x,d.y*cos(pi)+d.z*sin(pi),-d.y*sin(pi)+d.z*cos(pi));
  // avanza por el rayo; solo vale el choque si la superficie esta dentro del ultimo paso. Si no, el rayo va por detras de un edificio y sigue hasta el fondo
- vec3 o=uCam.xyz;const vec3 UP=vec3(0.0,0.99619,0.08716);float caida=-dot(d,UP),w1=0.13,w=w1,wa=w1,La=0.0,D;bool dio=false;
+ vec3 o=uCam.xyz;const vec3 UP=vec3(0.0,0.99619,0.08716);float caida=-dot(d,UP),w1=0.13,w=w1,wa=w1,La=0.0,D,Dp=1.0;bool dio=false,del=true;
  if(caida>0.078)w=caida/(0.73+dot(o,UP));   // agua: es un plano a 73 cm, se calcula directo
- else for(int i=1;i<=36;i++){float f=1.0-float(i)/36.0;w=max(w1*f*f,1.0/390.0);vec3 X=o+d/w;float L=length(X);D=dist(pant(X));if(L>=D&&D>=La*0.80){dio=true;break;}wa=w;La=L;}
+ else for(int i=1;i<=36;i++){float f=1.0-float(i)/36.0;w=max(w1*f*f,1.0/390.0);vec3 X=o+d/w;float L=length(X);D=dist(pant(X));if(L>=D&&(D>=La*0.80||(del&&abs(D-Dp)<0.45*Dp))){dio=true;break;}del=L<D;wa=w;La=L;Dp=D;}
  if(dio)for(int i=0;i<6;i++){float m=0.5*(w+wa);vec3 X=o+d/m;if(length(X)>=dist(pant(X)))w=m;else wa=m;}
- vec2 q=pant(o+d/w),p=1.0/vec2(1080.0,1920.0);
- if(!dio&&caida<=0.078){float Dq=dist(q);   // zona que en el render tapaba un edificio: se rellena con lo primero que hay detras, al lado
-  if(Dq<200.0)for(int i=1;i<=24;i++){float e=float(i)*0.007;if(dist(q+vec2(e,0.0))>Dq*1.4){q.x+=e+0.012;break;}if(dist(q-vec2(e,0.0))>Dq*1.4){q.x-=e+0.012;break;}}}
- if(caida<0.02){float D0=dist(q)*0.62;vec2 g=vec2(0.0);   // junto a un tejado, el cielo se toma un poco mas lejos: asi no deja flecos
-  for(int i=1;i<=2;i++){float s=float(i);vec2 a=vec2(0.0085*s,0.0),b=vec2(0.0,0.0048*s);if(dist(q+a)<D0)g-=a/s;if(dist(q-a)<D0)g+=a/s;if(dist(q+b)<D0)g-=b/s;if(dist(q-b)<D0)g+=b/s;}q+=g*1.5;}
- vec2 fu=max(-q,q-1.0);float bor=1.0-smoothstep(-0.02,0.07,max(fu.x,fu.y*0.6));
+  vec2 q=pant(o+d/w),p=1.0/vec2(1080.0,1920.0);
+ float hu=0.0;   // cuanto de este punto lo tapaba un edificio en el render: ahi va el fondo limpio
+ if(caida<=0.078){float Dq=dist(q);if(!dio&&Dq<200.0){hu=1.0;if(caida>-0.16){hu=0.0;float si=q.x<0.5?0.008:-0.008;for(int i=1;i<=24;i++)if(dist(q+vec2(si*float(i),0.0))>Dq*1.25){q.x+=si*(float(i)+1.5);break;}}}else if(Dq>200.0){for(int i=0;i<8;i++){float a=float(i)*0.7854;vec2 e=vec2(cos(a),sin(a)*0.5625);if(dist(q+e*0.004)<200.0)hu+=0.16;if(dist(q+e*0.009)<200.0)hu+=0.09;}hu=min(hu,1.0);}}
+ vec2 fu=max(-q,q-1.0);float bor=1.0-smoothstep(0.10,0.45,max(fu.x,fu.y*0.6));
  vec3 c=tono(q),s=tono(q+vec2(p.x,0.0))+tono(q-vec2(p.x,0.0))+tono(q+vec2(0.0,p.y))+tono(q-vec2(0.0,p.y));
- c=max(c+(c-s*0.25)*0.7,0.0)*bor;float az=max(c.b-max(c.r,c.g),0.0);
+ c=mix(max(c+(c-s*0.25)*0.7,0.0),plano(q),hu)*bor;float az=max(c.b-max(c.r,c.g),0.0);
  c+=az*vec3(-0.2,0.05,0.9)*(uN.y-1.0);
  c*=mix(0.80,1.22,k)*mix(0.35,1.0,min(uN.x,1.0))*(1.0+max(uN.x-1.0,0.0)*0.6);
  float l=dot(c,vec3(0.333));c+=c*smoothstep(0.35,0.9,l)*0.5*(uN.z-1.0+0.4*k);
@@ -121,7 +120,7 @@ const bote={};for(const n of[...LOOPS.map(l=>l[0]),'calle','cielo','webi','paell
 const pon=v=>{if(quieto&&!gesto||v.frenado||v.pide)return;v.pide=true;const p=v.play();if(p)p.then(()=>{v.pide=false},e=>{v.pide=false;if(e.name==='NotAllowedError'){v.frenado=true;ui.frenada()}});else v.pide=false};
 let libresV=false;function desbloquea(){if(libresV)return;libresV=true;for(const n in bote){const e=bote[n],o=vids[n];e.frenado=false;e.pide=false;if(e.src){const p=e.play();if(p)p.then(()=>{if(!o||o.uso<cuadro-20)e.pause()},()=>{})}else e.load()}}
 function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,last:-1,uso:0};
- o.pr=(async()=>{const url='media/'+n+(chico&&(n==='cielo'||n==='tira')?'_m':'')+'.mp4',v=bote[n];let src=url;
+ o.pr=(async()=>{const url='media/'+n+(chico&&(n==='cielo'||n==='tira')?'_m':'')+'.mp4'+(n==='calle_v'?'?v=4':''),v=bote[n];let src=url;
   try{const r=await fetch(url);if(r.ok){const l=r.body.getReader(),p=[];o.tot=+r.headers.get('Content-Length')||0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);o.rec=(o.rec||0)+value.length}src=URL.createObjectURL(new Blob(p,{type:'video/mp4'}))}}catch(e){}
   v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load()});o.v=v})();return o}
 // Usa un video este cuadro: lo mantiene en marcha y enganchado al ritmo (tiempos por vuelta; 0 = velocidad normal)
@@ -192,9 +191,9 @@ const mV=motor(VASCA),mV2=motor(VASCA2),mL=motor(LOOPS.map((_,i)=>i));
 // ---------- Visuales ----------
 const difumina=(src,n,sig)=>{const a=fb(n+'1',320,180,true),b=fb(n,320,180,true);pasa('gauss',[src],a,{uG:[1/320,0,sig]});return pasa('gauss',[a],b,{uG:[0,1/180,sig]})};
 // Camara virtual de la calle: movil, raton o dedo, mas un poco de camara en mano y un empujon hacia delante con el bombo
-function camara(){if(quieto)return[0,0,0,0];const c=M.camara,t=t0,g=calle.k**2,x=tilt.x*3.2+c*(Math.sin(t*1.1)*.06+Math.sin(t*47)*.02*g);return[x,-tilt.y*.30+c*(Math.cos(t*.9)*.02+Math.cos(t*53)*.012*g),c*.22*g,tilt.x*.11]}
+function camara(){if(quieto)return[0,0,0,0];const c=M.camara,t=t0,g=calle.k**2,x=tilt.x*2.6+c*(Math.sin(t*1.1)*.06+Math.sin(t*47)*.02*g);return[x,-tilt.y*.30+c*(Math.cos(t*.9)*.02+Math.cos(t*53)*.012*g),c*.22*g,tilt.x*.05]}
 const V={
- calle(dst){const cn=calleN();if(cn==='calle_v'){const a=usa(cn,14);if(!listo(a))return false;pasa('calle_v',[a.x],dst,{uK:[calle.k,t0%600,0,0],uN:[M.luces,M.cielo,M.blanco,0],uCam:camara()});return true}
+ calle(dst){const cn=calleN();if(cn==='calle_v'){const a=usa(cn,10);if(!listo(a))return false;pasa('calle_v',[a.x],dst,{uK:[calle.k,t0%600,0,0],uN:[M.luces,M.cielo,M.blanco,0],uCam:camara()});return true}
   const a=usa(cn),c=usa('cielo');if(!listo(a))return false;if(listo(c)&&cuadro%15===0)tinte(c.v);
   pasa('calle',[a.x,c.x],dst,{uRitmo:[calle.k,calle.pres,calle.fus,t0%600],uNivel:[6*M.luces,M.luces,M.cielo,1],uVista:[0,0,quieto?0:M.camara,M.blanco],uPost:[.05,cuadro%997,0,0],uTin:tin});return true},
  videos(dst,m){const A=usa(...LOOPS[m.act]),B=usa(...LOOPS[m.prox]);if(!listo(A))return false;
