@@ -49,13 +49,17 @@ void main(){float u=uCara>0.5?vP.y:vP.x,z=vP.z,s=h(vec2(uB.z,3.0));vec2 c=vec2(m
  else{l=s>0.62?0.98:0.36+0.24*s;l=mix(l,luz>0.70?1.0:0.02,ven*mix(0.35,1.0,cerca));l=mix(l,0.95,step(k.y,0.16)*0.6*cerca);}
  l*=0.80+0.35*uGolpe;f=vec4(l*(uEsp>0.5?0.62:1.0)*mix(1.0,0.72,smoothstep(40.0,170.0,vD)),1.0,0.0,1.0);}`;
  // La senal: cinta mal sintonizada. Lineas que se desplazan, luz que se corre a la derecha, blancos quemados y punteado de color del video compuesto
- SH.obra_senal=`uniform vec4 uS,uL;   // avance, revelado, tiempo, golpe | punto de fuga x y, aspecto
+ SH.obra_senal=`uniform vec4 uS,uL;uniform vec2 uTi;   // avance, revelado, tiempo, golpe | punto de fuga x y, aspecto, suelo de las letras
 float h(float n){return fract(sin(n*12.9898)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(float x){float i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(h(i),h(i+1.0),f);}
 vec3 paleta(float y){vec3 c=mix(vec3(0.030,0.018,0.085),vec3(0.008,0.21,0.40),smoothstep(0.02,0.22,y));c=mix(c,vec3(0.36,0.27,0.62),smoothstep(0.27,0.38,y));c=mix(c,vec3(0.44,0.76,0.90),smoothstep(0.38,0.54,y));c=mix(c,vec3(0.74,0.95,0.97),smoothstep(0.54,0.70,y));return mix(c,vec3(0.98,0.96,1.0),smoothstep(0.70,0.84,y));}
 float fuente(vec2 q){vec4 c=texture(sTD2DInputs[0],q);vec2 d=(q-uL.xy)*vec2(uL.z,1.0);float r=length(d),g=uS.x*(0.60*exp(-abs(d.x)*9.0-d.y*d.y*2600.0)+0.55*exp(-r*r*380.0)+0.25*exp(-r*7.0));
  float cielo=0.11+0.12*uS.x*vn(q.x*13.0+floor(uS.z*1.5)*0.2)*smoothstep(-0.05,0.35,q.y-uL.y)+0.06*uS.x;if(q.y<uL.y)cielo=0.05+0.55*exp(-abs(d.x)*12.0)*exp(d.y*3.0)*uS.x;
- return max(mix(cielo,c.r,clamp(c.g,0.0,1.0)),g);}
+ float l=max(mix(cielo,c.r,clamp(c.g,0.0,1.0)),g);
+ // nombre y numero, dentro de la senal: r = letra, g = sombra que la separa del fondo
+ vec2 k=q+uTi;vec4 e=texture(sTD2DInputs[2],k);l=max(mix(l,0.03,clamp(e.g*1.5,0.0,1.0)*0.92),e.r);float dl=uL.w-k.y;
+ if(dl>0.0)l=max(l,texture(sTD2DInputs[2],vec2(k.x+sin(k.y*190.0+uS.z*2.4)*(0.002+dl*0.03),uL.w+dl*1.15)).r*0.52*exp(-dl*6.0));
+ return l;}
 void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=floor(uv.y*R.y*0.5),sal=floor(t/3.0),mal=mix(1.0,0.20,smoothstep(0.1,0.95,uS.x))*(1.0-uS.y);
  mal+=0.10*uS.w*(1.0-uS.y);
  float ban=floor(ln/9.0+h(sal)*4.0),dx=(h(ln+t*0.61)-0.5)*0.011*(0.35+mal)+(vn(ln*0.05+t*0.13)-0.5)*0.16*mal*mal;
@@ -80,15 +84,23 @@ void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=fl
  let G=null,lod=1,lentos=0,cuenta=0;const o={lista:false,viva:false,P:0,rev:0,base:0};
  const une=(v,f)=>{const p=gl.createProgram(),A=sh(gl.VERTEX_SHADER,v),B=sh(gl.FRAGMENT_SHADER,f);gl.attachShader(p,A);gl.attachShader(p,B);gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.error('obra',gl.getShaderInfoLog(A),gl.getShaderInfoLog(B),gl.getProgramInfoLog(p));return null}
   const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
- function monta(datos){const pt=une(VS,FS),bl=une(VB,FB);if(!pt||!bl)return;const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,datos,gl.STATIC_DRAW);const vas=[va];
+ function monta(){const pt=une(VS,FS),bl=une(VB,FB);if(!pt||!bl)return;const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,6*N*8,gl.STATIC_DRAW);const vas=[va],vbo=gl.getParameter(gl.ARRAY_BUFFER_BINDING);
   for(let i=0;i<6;i++){if(i){vas[i]=gl.createVertexArray();gl.bindVertexArray(vas[i])}gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.UNSIGNED_SHORT,true,8,i*N*8);gl.enableVertexAttribArray(1);gl.vertexAttribIPointer(1,1,gl.UNSIGNED_SHORT,8,i*N*8+6)}
   // caras de la caja que se ven desde la calle, en cuadricula para que sigan la curva de la lente
   const T=[],C=(f)=>{const n=8,m=12;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const q=(x,y)=>f(x/n,y/m);T.push(...q(i,j),...q(i+1,j),...q(i,j+1),...q(i+1,j),...q(i+1,j+1),...q(i,j+1))}};
   C((x,y)=>[x,0,y]);const n1=T.length/3;C((x,y)=>[0,x,y]);C((x,y)=>[1,x,y]);
   const vb=gl.createVertexArray();gl.bindVertexArray(vb);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(T),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
-  G={pt,bl,vas,vb,n1,nb:T.length/3};o.lista=o.viva=true}
- o.trae=async()=>{if(!ok||quieto)return;try{const r=await fetch('media/nube.bin');if(r.ok&&ok)monta(await r.arrayBuffer())}catch(e){}};
- o.suelta=()=>{if(!G)return;o.viva=false;for(const v of[...G.vas,G.vb])gl.deleteVertexArray(v);gl.deleteProgram(G.pt.p);gl.deleteProgram(G.bl.p);if(o.prof)gl.deleteRenderbuffer(o.prof);G=null;for(const k of['obra','obra0','obra1'])if(F[k]){gl.deleteTexture(F[k].t);gl.deleteFramebuffer(F[k].f);delete F[k]}};
+  G={pt,bl,vas,vb,vbo,puntos:false,cartel:tex(),dicho:'',n1,nb:T.length/3};o.lista=o.viva=true}
+ o.trae=async()=>{if(!ok||quieto)return;monta();if(document.fonts)document.fonts.load('800 80px Martian','0123456789').then(()=>{if(G)G.dicho=''},()=>{});
+  try{const r=await fetch('media/nube.bin'),b=r.ok&&await r.arrayBuffer();if(b&&b.byteLength===6*N*8&&G&&ok){gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,G.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,b);G.puntos=true}}catch(e){}};
+ // El ROTU ROTO en su sitio definitivo y el numero en el cielo, entre los edificios
+ const lz=document.createElement('canvas'),tin=document.createElement('canvas');
+ function cartel(w,h,n){const c=n+w+'x'+h;if(G.dicho===c)return;G.dicho=c;const x=lz.getContext('2d'),y=tin.getContext('2d');lz.width=tin.width=w;lz.height=tin.height=h;
+  y.drawImage(tc,0,0,w,h);y.font=`800 ${Math.round(w<h?w*.25:h*.21)}px Martian,ui-monospace,Menlo,monospace`;y.textAlign='center';y.textBaseline='middle';y.fillText(n,w/2,h*(w<h?.27:.25));
+  y.globalCompositeOperation='source-in';y.fillStyle='#ff0';y.fillRect(0,0,w,h);
+  x.fillStyle='#000';x.fillRect(0,0,w,h);x.shadowColor='#0f0';x.shadowBlur=h*.022;for(let i=0;i<3;i++)x.drawImage(tin,0,0);
+  gl.activeTexture(gl.TEXTURE0);subir(G.cartel,lz)}
+ o.suelta=()=>{if(!G)return;o.viva=false;for(const v of[...G.vas,G.vb])gl.deleteVertexArray(v);gl.deleteBuffer(G.vbo);gl.deleteTexture(G.cartel.t);gl.deleteProgram(G.pt.p);gl.deleteProgram(G.bl.p);if(o.prof)gl.deleteRenderbuffer(o.prof);G=null;for(const k of['obra','obra0','obra1'])if(F[k]){gl.deleteTexture(F[k].t);gl.deleteFramebuffer(F[k].f);delete F[k]}};
  // Avance de la calle respecto al instante de arranque: acelera mientras se monta y luego sigue al video
  const avance=vert=>{if(o.rev<=0)return-46*(1-o.P*o.P);const v=vids[calleN()],i=v&&v.v?v.v.currentTime*24-1:0;return Math.min(60,Math.max(0,i))*(vert?1.4743:1.3333)};
  o.pinta=(t,dt)=>{if(!G)return;const vert=calleN()==='calle_v',s=W/H,a=vert?.5625:16/9,z=s>1?1.10:1.05,vx=s>a?z:z*a/s,vy=s>a?z*s/a:z;
@@ -103,8 +115,8 @@ void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=fl
   const cada=(u,f)=>{for(let i=0;i<L.length;i+=3){const e=L[i]-1,x=L[i+2]+av;if(x>13||x<-215)continue;gl.uniform4f(u.uB,x,L[i+1],i%97,0);gl.uniform3fv(u.uTam,TAM[e]);f(e,Math.max(3,-x),x,L[i+1])}};
   let u=pon_(G.bl);gl.bindVertexArray(G.vb);for(const r of[1,0]){gl.uniform1f(u.uEsp,r);cada(u,(e,d,x,l)=>{if(vert||x<(l?-13:-2)){gl.uniform1f(u.uCara,0);gl.drawArrays(gl.TRIANGLES,0,G.n1);gl.uniform1f(u.uCara,1);gl.drawArrays(gl.TRIANGLES,G.n1,G.nb-G.n1)}})}
   u=pon_(G.pt);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(u.uPx,1);gl.uniform1f(u.uAlto,h);
-  for(const r of[1,0]){gl.uniform1f(u.uEsp,r);cada(u,(e,d)=>{gl.bindVertexArray(G.vas[e]);gl.drawArrays(gl.POINTS,0,Math.round(N*lod*(r?.25:.6)*Math.min(1,Math.max(.10,28/d))))})}
+  if(G.puntos)for(const r of[1,0]){gl.uniform1f(u.uEsp,r);cada(u,(e,d)=>{gl.bindVertexArray(G.vas[e]);gl.drawArrays(gl.POINTS,0,Math.round(N*lod*(r?.25:.6)*Math.min(1,Math.max(.10,28/d))))})}
   gl.depthMask(true);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(null);
-  const un={uS:[o.P,o.rev,t%600,golpe],uL:[lx,ly,s,0]};o.v=(o.v||0)^1;const S=pasa('obra_senal',[D,fb('obra'+(o.v^1),w,h)],fb('obra'+o.v,w,h),un);
-  gl.enable(gl.BLEND);pasa('obra_pon',[S],null,un);gl.disable(gl.BLEND);gl.clearColor(0,0,0,1)};
+  const un={uS:[o.P,o.rev,t%600,golpe],uL:[lx,ly,s,base],uTi:[tilt.x*.022,tilt.y*.012]};cartel(w,h,String(Math.round(o.P*100)).padStart(2,'0'));o.v=(o.v||0)^1;const S=pasa('obra_senal',[D,fb('obra'+(o.v^1),w,h),G.cartel],fb('obra'+o.v,w,h),un);
+  gl.enable(gl.BLEND);pasa('obra_pon',[S],null,un);o.pintada=true;gl.disable(gl.BLEND);gl.clearColor(0,0,0,1)};
  return o})();

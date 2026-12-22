@@ -69,14 +69,14 @@ for(const n of['touchend','click','keydown'])addEventListener(n,toque,{passive:t
 $('#play').onclick=()=>{primera=false;suena?calla():toca()};
 
 // ---------- Carga: la calle se monta con particulas (carga.js) y se convierte en el visual ----------
-const nom=tit.find(o=>o.e.closest('#puerta'));retenida=ok&&!quieto;
+const nom=tit.find(o=>o.e.closest('#puerta'));retenida=ok&&!quieto;if(!retenida)$('#puerta').classList.add('simple');   // sin WebGL o con movimiento reducido, nombre y numero van en texto normal
 if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false,nube=false;via=true;obra.trae().finally(()=>{nube=true;if(ok)precarga('calle')});
 (function carga(ms){const t=(ms||0)/1000,dt=Math.min(.1,Math.max(0,t-tC));tC=t;
  if(B.classList.contains('dentro')){obra.rev=Math.min(1,obra.rev+dt/1.5);if(obra.rev<1&&obra.viva)requestAnimationFrame(carga);else obra.suelta();return}
- if(obra.lista)$('#puerta').style.background='none';
+ if(obra.lista&&obra.pintada)$('#puerta').style.background='none';
  // Avance real: la nube, la musica, los datos del video de la calle y, al final, que el video tenga imagen
  const ya=performance.now()-tE,m=!!window.MUSICA_B64,c=vids[PRE.calle[0]],baja=c&&c.rec?Math.min(1,c.rec/(c.tot||5.5e6)):0,lista=(m||ya>6000)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),quiere=lista||ya>15000?1:.10+(m?.10:0)+baja*.72;
- if(nube||ya>5000)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.30:1.1))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;if(obra.fuga)e.style.top=(100-obra.fuga*100+4).toFixed(1)+'%';$('#barra').setAttribute('aria-valuenow',pc);
+ if(nube||obra.lista||ya>5000)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.30:1.1))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;$('#barra').setAttribute('aria-valuenow',pc);
  while(sueltos<libres.length&&pv>=(sueltos+1)/(libres.length+.5))sueltas.set(nom.c[libres[sueltos++]],0);
  if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);setTimeout(()=>{retenida=false;entra()},120)}
  requestAnimationFrame(carga)})();
