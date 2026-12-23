@@ -40,7 +40,6 @@ let tA=0;function escena(t){const dt=Math.min(.1,t-tA);tA=t;const f=Math.min(1,d
  tilt.x+=((quieto?0:meta.x)-tilt.x)*f;tilt.y+=((quieto?0:-meta.y)-tilt.y)*f;for(const o of prof){if(act==='calle'&&o.e.parentNode===secc)o.e.style.transform=`translate(${(-tilt.x*o.p*(chico?12:26)).toFixed(1)}px,${(tilt.y*o.p*(chico?10:18)).toFixed(1)}px)`}}
 
 // ---------- Botones ----------
-$('#tope').onclick=e=>{tope=!tope;e.currentTarget.setAttribute('aria-pressed',tope)};
 addEventListener('keydown',e=>{if(e.key===' '&&e.target===B){e.preventDefault();$('#play').click()}});
 
 // ---------- Lo que el motor le cuenta a la interfaz ----------
@@ -55,10 +54,21 @@ const ui={
   if(nB++%2)return;espectro();for(const e of vb){const v=e.dataset.vivo==='b'?R.bombo:R.hihat,n=Math.round(v*8);e.textContent='█'.repeat(n)+'░'.repeat(8-n)}}};
 function espectro(){if(suena&&aEsp){espD=espD||new Uint8Array(aEsp.frequencyBinCount);aEsp.getByteFrequencyData(espD)}   // cinco barras en el boton de sonido
  ex.clearRect(0,0,36,24);ex.fillStyle='#f1f7fb';[60,180,700,2600,8500].forEach((f,i)=>{const x=suena&&espD?Math.max(0,(espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.38+i*.03)/.5):0;ex.fillRect(i*8,24-Math.max(3,Math.min(24,x*24)),4,24)});if(secc&&secc.id==='contacto')barrasBt()}
-// Las mismas barras, al fondo de los botones de contacto
-const btc=[...document.querySelectorAll('.bt canvas')].map(e=>({e,x:e.getContext('2d'),v:[]}));
-function barrasBt(){for(const o of btc){const w=o.e.clientWidth,h=o.e.clientHeight;if(!w)continue;if(o.e.width!==w||o.e.height!==h){o.e.width=w;o.e.height=h}o.x.clearRect(0,0,w,h);o.x.fillStyle=acento;const n=Math.floor(w/9);
-  for(let i=0;i<n;i++){const f=60*Math.pow(150,i/n),y=suena&&espD&&!quieto?cl((espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.3+.25*i/n)/.7):0;o.v[i]=Math.max(y,(o.v[i]||0)*.86);o.x.fillRect(i*9,h-Math.max(2,o.v[i]*h*.8),6,h)}}}
+// Botones de contacto: trozos de cinta. Cada linea es una frecuencia (graves abajo) que entra a jirones por la derecha; el bombo rasga la caja y las letras
+const btc=[...document.querySelectorAll('.bt')].map((bt,k)=>{const e=bt.querySelector('canvas'),o={bt,e,x:e.getContext('2d'),v:[],k,b:bt.querySelector('b'),t:[...bt.querySelectorAll('a,button')].map(q=>({q,n:0,on:false}))};
+ for(const z of o.t){z.q.addEventListener('pointerenter',()=>z.on=true);for(const n of['pointerleave','pointercancel'])z.q.addEventListener(n,()=>z.on=false);z.q.addEventListener('focus',()=>z.on=z.q.matches(':focus-visible'));z.q.addEventListener('blur',()=>z.on=false)}return o});
+const az=n=>{const s=Math.sin(n*12.9898)*43758.5453;return s-Math.floor(s)};
+function barrasBt(){const T=performance.now()/1000,mov=!quieto,g=suena&&mov?R.bombo:0;for(const o of btc){const M=18,w=o.e.clientWidth,h=o.e.clientHeight,d=Math.min(2,devicePixelRatio||1),x=o.x;if(!w)continue;if(o.e.width!==Math.round(w*d)||o.e.height!==Math.round(h*d)){o.e.width=Math.round(w*d);o.e.height=Math.round(h*d)}
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const P=3,n=Math.ceil(h/P),W=w-2*M,paso=mov?Math.floor(T*12):0,golpe=mov?Math.floor(T*7)+o.k*31:0,tx=M+20+o.b.offsetWidth+16;
+  for(const z of o.t){z.n+=((z.on||z.q.classList.contains('ya')?1:0)-z.n)*(mov?.34:1);z.q.classList.toggle('on',z.n>.55)}
+  for(let i=0;i<n;i++){const y=i*P,u=1-i/n,f=60*Math.pow(150,u),e=suena&&espD&&mov?cl((espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.32+.26*u)/.62):.07+.09*az(i*3.1+Math.floor(paso/6));o.v[i]=Math.max(e,(o.v[i]||0)*.80);
+   const ban=Math.floor(i/(2+Math.floor(az(golpe)*5))),rasga=az(ban*7.7+golpe)>1-.55*g?(az(ban*2.3+golpe)-.5)*74*g:0,l=M+(az(i*1.7)-.5)*9+(az(i+paso)-.5)*3+rasga,q=w-M+(az(i*2.9+4)-.5)*13+(az(i*1.3+paso)-.5)*4+rasga;
+   x.fillStyle=i%2?'rgba(3,8,15,.80)':'rgba(8,16,27,.72)';x.fillRect(l,y,q-l,P);
+   let p=q,c=o.v[i]*W*(.55+.55*az(i*5.3+paso*.37)),s=i*13.7+paso*1.9;while(c>0){const a=5+az(s)*az(s+1)*90,k=az(s+2);p-=a;c-=a;if(p<l)break;x.globalAlpha=(p<tx?.20:.92)*(.55+.45*az(s+3));x.fillStyle=k>.93?'#fff':k>.42?'#a3c0d4':k>.16?'#50647a':'#1f4a9c';x.fillRect(p,y,a,P-.6);const v=2+az(s+4)*13;p-=v;c-=v;s+=7.3}x.globalAlpha=1;
+   // al pasar o tocar, la senal se llena linea a linea
+   for(const z of o.t)if(z.n>.02&&az(i*9.1)<z.n*1.15){const a=M+z.q.offsetLeft,b=a+z.q.offsetWidth,ex=o.t.length>1;x.fillStyle=i%2?'#a3c0d4':'#bcd5e6';const A=a<=M+1?l:a+(az(i*3.3+paso)-.5)*8,B=b>=w-M-1?q:b+(az(i*3.3+paso)-.5)*8+(ex?0:0);x.fillRect(A,y,(B-A)*Math.min(1,z.n*1.2),P)}}
+  // las letras se parten con el bombo
+  const E=o.b.style,rr=g>.30;E.setProperty('--r',rr?1:0);if(rr&&o.g!==golpe){o.g=golpe;const a=az(golpe+.3)*62,b=az(golpe+.9)*62,q=()=>((az(golpe+Math.random())-.5)*34*g).toFixed(1)+'px';E.setProperty('--a1',a.toFixed(0)+'%');E.setProperty('--a2',(100-a-14-az(golpe)*14).toFixed(0)+'%');E.setProperty('--b1',b.toFixed(0)+'%');E.setProperty('--b2',(100-b-12-az(golpe+2)*14).toFixed(0)+'%');E.setProperty('--ax',q());E.setProperty('--bx',q())}}}
 
 // ---------- Entrada y musica ----------
 // Se entra solo. El sonido y el sensor los libera el navegador con el primer toque, sea donde sea

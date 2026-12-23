@@ -45,7 +45,7 @@ main{transition:opacity .9s .25s}.carga main,.carga header{opacity:0}#puerta:not
 <div id="puerta">
   <div class="tt" data-t aria-label="Rotu Roto"><span>Rotu Roto</span></div>
   <div id="barra" class="sr" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"></div><span id="pct" aria-hidden="true">0</span>
-  <p class="av m dim">Hay luces que parpadean fuerte</p>
+  <p class="av m">Hay luces que parpadean fuerte</p>
 </div>
 
 <style>
@@ -71,8 +71,8 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 .sw{min-height:44px;font:400 12.5px/1 var(--mo);display:inline-flex;gap:10px;align-items:center}.sw::before{content:"░░"}.sw[aria-pressed=true]::before{content:"██";color:var(--a)}
 #inicio .n{z-index:1}
 .pie{isolation:isolate;position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 26px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px 40px}.pie::before{content:"";position:absolute;z-index:-1;left:calc(-1*var(--g));right:calc(-1*var(--g));bottom:-80px;top:-90px;background:linear-gradient(transparent,rgba(0,0,0,.72) 62%);pointer-events:none}.s .pie .tt{position:static;translate:none;font-size:clamp(44px,6.4vw,112px);line-height:.9}.pie .tt span{margin:0}
-.pie .m{display:flex;align-items:center;gap:0 26px;min-height:44px;text-shadow:0 0 8px #000,0 0 2px #000}.pie .m a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}.pie .m a:hover{color:var(--a)}
-@media(max-width:760px){.pie{flex-direction:column;align-items:flex-start;bottom:calc(var(--sb) + 18px)}.s .pie .tt{font-size:min(10.6vw,54px)}.pie .m{width:100%;justify-content:space-between}}
+.pie .m{display:flex;align-items:center;gap:0 26px;min-height:44px;text-shadow:0 0 8px #000,0 0 2px #000}.pie .vv{min-height:0;flex-direction:column;align-items:stretch;gap:7px}.vv>span{display:flex;justify-content:space-between;gap:14px}.vv i{font-style:normal;white-space:pre;color:var(--a)}.pie .m a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}.pie .m a:hover{color:var(--a)}
+@media(max-width:760px){.pie{flex-direction:column;align-items:flex-start;bottom:calc(var(--sb) + 18px)}.s .pie .tt{font-size:min(10.6vw,54px)}.pd{width:100%}.pie .m{justify-content:space-between}.pie .vv{flex-direction:row;justify-content:flex-start;gap:26px}.vv>span{gap:9px}}
 @media(max-width:760px){.s .tt{left:var(--g);top:44%}.tt>span{margin-left:calc(var(--e,0)*.42em)}.n{left:var(--mx);top:var(--my);max-width:var(--mw,22ch)}.n.fi{translate:-100% 0}.n.de{left:var(--g);right:var(--g);top:auto;bottom:calc(var(--sb) + 40px);max-width:none;translate:none;text-align:left}.n p{font-size:16px}.tec{display:none}}
 </style>
 <main>
@@ -94,45 +94,43 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
   <ul id="srv"><li><i style="background-image:url(media/a_calle.jpg)"></i><span class="m dim">Visuales reactivos</span><h3>Salas</h3><p>Reaccionan solos a lo que suene, también las noches sin VJ. La sala no necesita TouchDesigner.</p></li>
   <li><i style="background-image:url(media/playa.jpg)"></i><span class="m dim">Loops</span><h3>VJs</h3><p>Packs de loops listos para mezclar en tu sesión.</p></li>
   <li><i style="background-image:url(media/a_webi.jpg)"></i><span class="m dim">Visualizers</span><h3>Artistas</h3><p>Una pieza a medida para lanzar tu canción.</p></li></ul>
-  <div id="pre"><p class="m">Premios de mi etapa<br>en animación y videojuegos.<br><a href="https://roturoto.es/">Ver ese portfolio</a></p><ul><li>Mejor proyecto, dos premios<span>TheWorkingDead</span></li><li>Mejor trayectoria académica<span>Florida Universitària</span></li><li>Animation Talent Show<span>Florida Universitària</span></li></ul></div>
+  <div id="pre"><p class="m">Premios de mi etapa<br>en animación y videojuegos.</p><ul><li>Mejor proyecto, dos premios<span>TheWorkingDead</span></li><li>Mejor trayectoria académica<span>Florida Universitària</span></li><li>Animation Talent Show<span>Florida Universitària</span></li></ul></div>
 </section>
 
-<section class="s" id="calle" data-v="calle" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="La calle"><span>La calle</span></h2><p class="m"><span data-d>Blender, TouchDesigner</span></p></div></section>
+<section class="s" id="calle" data-v="calle" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="La calle"><span>La calle</span></h2><div class="pd"><p class="m vv"><span><span data-d>Bombo</span><i data-vivo="b" aria-hidden="true"></i></span></p><p class="m"><span data-d>Blender, TouchDesigner</span></p></div></div></section>
 
-<section class="s" id="vasca" data-v="vasca" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="Vasca"><span>Vasca</span></h2><p class="m"><span data-d>After Effects, TouchDesigner</span><a href="https://roturoto.es/visuales-vasca.html">Ver la pieza</a></p></div></section>
+<section class="s" id="vasca" data-v="vasca" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="Vasca"><span>Vasca</span></h2><div class="pd"><p class="m vv"><span><span data-d>Bombo</span><i data-vivo="b" aria-hidden="true"></i></span><span><span data-d>Hi-hat</span><i data-vivo="h" aria-hidden="true"></i></span></p><p class="m"><span data-d>After Effects, TouchDesigner</span></p></div></div></section>
 
-<section class="s" id="vasca-2" data-v="vasca2" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="Vasca 2"><span>Vasca 2</span></h2><p class="m"><span data-d>After Effects, TouchDesigner</span></p></div></section>
+<section class="s" id="vasca-2" data-v="vasca2" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="Vasca 2"><span>Vasca 2</span></h2><div class="pd"><p class="m vv"><span><span data-d>Bombo</span><i data-vivo="b" aria-hidden="true"></i></span></p><p class="m"><span data-d>After Effects, TouchDesigner</span></p></div></div></section>
 
-<section class="s" id="tracking" data-v="paella" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="Body Tracking"><span>Body Tracking</span></h2><p class="m"><span data-d>TouchDesigner</span><button class="sw" id="tope" aria-pressed="false" title="Destellos muy rápidos">Estrobo a tope</button></p></div></section>
+<section class="s" id="tracking" data-v="paella" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="Body Tracking"><span>Body Tracking</span></h2><div class="pd"><p class="m vv"><span><span data-d>Bombo</span><i data-vivo="b" aria-hidden="true"></i></span></p><p class="m"><span data-d>TouchDesigner</span></p></div></div></section>
 
-<section class="s" id="b-boy" data-v="webi" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="B-boy"><span>B-boy</span></h2><p class="m"><span data-d>Blender, TouchDesigner</span><a href="https://roturoto.es/webi.html">Ver el proceso</a></p></div></section>
+<section class="s" id="b-boy" data-v="webi" data-dim=".45"><div class="pie"><h2 class="tt" data-t aria-label="B-boy"><span>B-boy</span></h2><div class="pd"><p class="m vv"><span><span data-d>Bombo</span><i data-vivo="b" aria-hidden="true"></i></span><span><span data-d>Hi-hat</span><i data-vivo="h" aria-hidden="true"></i></span></p><p class="m"><span data-d>Blender, TouchDesigner</span></p></div></div></section>
 
 <style>
 #contacto{min-height:600px;scroll-snap-align:end}
 #contacto .tt{left:var(--g);right:var(--g);top:calc(84px + env(safe-area-inset-top,0px));translate:none;font-size:min(9.5vw,21vh);line-height:.95}#contacto .tt span{margin:0}#contacto .tt span:nth-child(2){margin-left:.9em}
 #contacto .c{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 26px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
-/* botones: barras del espectro al fondo y, al pasar, se llenan de luz desde abajo */
-.bt{position:relative;overflow:hidden;display:flex;border:1px solid rgba(214,234,248,.34);border-radius:3px;background:rgba(2,6,11,.62);transition:border-color .3s}
-.bt canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.2;pointer-events:none}
-.bt a,.bt button{position:relative;isolation:isolate;display:flex;min-height:clamp(104px,15vh,148px);padding:16px 20px;text-decoration:none;transition:color .25s}
-.bt a{flex:1;flex-direction:column;justify-content:space-between;gap:14px}.bt button{flex:none;width:112px;flex-direction:column;justify-content:space-between;align-items:flex-start;border-left:1px solid rgba(214,234,248,.34)}
-.bt a::before,.bt button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--txt);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--q)}
+/* botones: trozos de cinta rota. El cuerpo, los jirones y el relleno al pasar los pinta interfaz.js en el lienzo */
+.bt{position:relative;display:flex}.bt canvas{position:absolute;left:-18px;top:0;width:calc(100% + 36px);height:100%;pointer-events:none}
+.bt a,.bt button{position:relative;display:flex;min-height:clamp(104px,15vh,148px);padding:16px 20px;text-decoration:none;text-shadow:0 0 4px #02060b,0 0 10px #02060b}
+.bt a{flex:1;flex-direction:column;justify-content:space-between;gap:14px}.bt button{flex:none;width:112px;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.bt svg,.bt button .m{background:#02060b;box-shadow:0 0 0 5px #02060b}.bt button .m{width:auto}.bt .on svg,.bt .on .m{background:none!important;box-shadow:none!important}.bt .on{color:#02060b;text-shadow:none}
+.bt b{position:relative;align-self:flex-start}.bt b::before,.bt b::after{content:attr(data-r);position:absolute;left:0;top:0;opacity:var(--r,0);clip-path:inset(var(--a1,0) -9px var(--a2,100%) -9px);transform:translateX(var(--ax,0));color:#7fb0ff;text-shadow:none;pointer-events:none}.bt b::after{clip-path:inset(var(--b1,0) -9px var(--b2,100%) -9px);transform:translateX(var(--bx,0));color:var(--txt)}.bt .on b::before,.bt .on b::after{color:#1b3f8f}
 .bt .m{display:flex;justify-content:space-between;align-items:center;width:100%}.bt b{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1.1;font-size:clamp(22px,2.7vw,46px);white-space:nowrap}
-.bt svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .45s var(--q)}.bt :focus-visible{outline-offset:-5px}
-@media(hover:hover){.bt:hover{border-color:var(--txt)}.bt a:hover,.bt button:hover{color:#000}.bt a:hover::before,.bt button:hover::before{transform:none}.bt a:hover svg{transform:translate(3px,-3px)}}
-.bt a:active,.bt button:active,.bt button.ya{color:#000}.bt a:active::before,.bt button:active::before,.bt button.ya::before{transform:none}
+.bt svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}.bt :focus-visible{outline-offset:-5px}
 #contacto small{grid-column:1/-1;font:400 12.5px/1 var(--mo);margin-top:6px;text-shadow:0 0 8px #000}
 @media(max-width:760px){#contacto .tt{font-size:min(14.6vw,11vh);line-height:.94}#contacto .tt span:nth-child(2){margin-left:.55em}#contacto .c{grid-template-columns:minmax(0,1fr);gap:10px}.bt a,.bt button{min-height:92px;padding:13px 15px}.bt button{width:86px}.bt b{font-size:min(4.5vw,30px)}.bt.ig b{font-size:min(7.4vw,36px)}}
 </style>
 <section class="s" id="contacto" data-v="calle" data-dim=".7"><h2 class="tt" data-t aria-label="Hablemos de tu proyecto"><span>Hablemos</span><span>de tu</span><span>proyecto</span></h2>
-  <div class="c"><div class="bt"><canvas aria-hidden="true"></canvas><a href="mailto:andipl2323@gmail.com"><span class="m">Escríbeme<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b id="mail">andipl2323@gmail.com</b></a><button id="copia" aria-label="Copiar el email"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7h10v10H7zM13 7V3H3v10h4"/></svg><span class="m" role="status">Copiar</span></button></div>
-  <div class="bt ig"><canvas aria-hidden="true"></canvas><a href="https://www.instagram.com/rotu_roto/"><span class="m">Instagram<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b>@rotu_roto</b></a></div><small>© 2026 Rotu Roto</small></div>
+  <div class="c"><div class="bt"><canvas aria-hidden="true"></canvas><a href="mailto:andipl2323@gmail.com"><span class="m">Escríbeme<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b id="mail" data-r="andipl2323@gmail.com">andipl2323@gmail.com</b></a><button id="copia" aria-label="Copiar el email"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7h10v10H7zM13 7V3H3v10h4"/></svg><span class="m" role="status">Copiar</span></button></div>
+  <div class="bt ig"><canvas aria-hidden="true"></canvas><a href="https://www.instagram.com/rotu_roto/"><span class="m">Instagram<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b data-r="@rotu_roto">@rotu_roto</b></a></div><small>© 2026 Rotu Roto</small></div>
 </section>
 </main>
-<script src="shaders.js?v=13"></script>
-<script src="visual.js?v=13"></script>
-<script src="carga.js?v=13"></script>
-<script src="interfaz.js?v=13"></script>
+<script src="shaders.js?v=14"></script>
+<script src="visual.js?v=14"></script>
+<script src="carga.js?v=14"></script>
+<script src="interfaz.js?v=14"></script>
 <script src="musica.js" async></script>
 </body>
 </html>
