@@ -105,7 +105,7 @@ void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=fl
   gl.activeTexture(gl.TEXTURE0);subir(G.cartel,lz)}
  o.suelta=()=>{if(!G)return;o.viva=false;for(const v of[...G.vas,G.vb])gl.deleteVertexArray(v);gl.deleteBuffer(G.vbo);gl.deleteTexture(G.cartel.t);gl.deleteProgram(G.pt.p);gl.deleteProgram(G.bl.p);if(o.prof)gl.deleteRenderbuffer(o.prof);G=null;for(const k of['obra','obra0','obra1'])if(F[k]){gl.deleteTexture(F[k].t);gl.deleteFramebuffer(F[k].f);delete F[k]}};
  // Avance de la calle respecto al instante de arranque: acelera mientras se monta y luego sigue al video
- const avance=vert=>{if(o.rev<=0)return-46*(1-o.P*o.P);const v=vids[calleN()],i=v&&v.v?v.v.currentTime*24-1:0;return Math.min(60,Math.max(0,i))*(vert?1.4743:1.3333)};
+ const avance=vert=>{if(retenida)return-46*(1-o.P*o.P);const v=vids[calleN()],i=v&&v.v?v.v.currentTime*24-1:0;return Math.min(60,Math.max(0,i))*(vert?1.4743:1.3333)};
  o.pinta=(t,dt)=>{if(!G)return;const vert=calleN()==='calle_v',s=W/H,a=vert?.5625:16/9,z=s>1?1.10:1.05,vx=s>a?z:z*a/s,vy=s>a?z*s/a:z;
   if(++cuenta>5&&dt>.034&&++lentos>12&&lod>.35){lod*=.7;lentos=0}
   const c=camara(),k=vert?1:1-o.rev,cam=[c[0]*k,c[1]*k,c[2]*k,c[3]*k],L=vert?EDIF.v:EDIF.h,av=avance(vert),golpe=suena?R.bombo:0;

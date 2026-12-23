@@ -271,6 +271,9 @@ const orden=['calle','vasca','vasca2','paella','webi','calle'];
 // Carga solo el visual que se ve y el siguiente, para no gastar datos de mas
 async function precarga(v){for(const k of[v,orden[orden.indexOf(v)+1]])for(const n of PRE[k]||[]){if(!ok||act!==v)return;await video(n).pr}}
 
+// Una vez dentro, baja los demas visuales en orden para que al deslizar ya esten listos
+async function precargaTodo(){const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;for(const k of['vasca','vasca2','paella','webi'])for(const n of PRE[k]){if(!ok)return;try{await video(n).pr}catch(e){}}}
+
 const FOTO={calle:'a_calle',vasca:'a_vasca',vasca2:'playa',webi:'a_webi',paella:'a_paella',loops:'neon'},fotos={};
 function foto(n){const k=n==='paella'&&H>W?'paella':n==='calle'&&calleN()==='calle_v'?'a_calle_v':FOTO[n];if(!fotos[k]){const f=fotos[k]={x:null},i=new Image();i.onload=()=>{const x=tex();gl.activeTexture(gl.TEXTURE0);subir(x,i);f.x=x};i.src='media/'+k+'.jpg'}return fotos[k].x}
 // Si el telefono no llega a la fluidez, la calle en 3D baja de resolucion sola (1080, 864, 648)

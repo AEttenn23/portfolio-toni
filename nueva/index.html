@@ -39,12 +39,13 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 <style>
 #puerta{position:fixed;inset:0;z-index:50;overflow:hidden;background:#000}
 #puerta .tt{position:absolute;left:0;right:0;top:27%;translate:0 -50%;text-align:center;font-size:clamp(50px,12vw,190px);text-shadow:0 0 .08em #020a1a,0 0 .16em #020a1a,0 0 .4em #020a1a,0 0 .8em #020a1a;transition:opacity .25s}#puerta .tt>span{margin:0}
-#pct{position:absolute;left:0;right:0;top:70%;text-align:center;font:500 clamp(20px,2vw,28px)/1 var(--mo);letter-spacing:-.05em;padding-top:8px;text-shadow:0 0 3px #020a1a,0 0 6px #020a1a,0 0 14px #020a1a,0 0 24px #020a1a;transition:opacity .25s}#puerta .av{position:absolute;left:var(--g);right:var(--g);bottom:calc(18px + var(--sb));text-align:center;color:var(--txt);text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}
+#pct{position:absolute;left:0;right:0;top:70%;text-align:center;font:500 clamp(20px,2vw,28px)/1 var(--mo);letter-spacing:-.05em;padding-top:8px;text-shadow:0 0 3px #020a1a,0 0 6px #020a1a,0 0 14px #020a1a,0 0 24px #020a1a;transition:opacity .25s}#toca{position:absolute;left:0;right:0;bottom:calc(58px + var(--sb));text-align:center;font-size:15px;color:var(--txt);text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}#puerta .av{position:absolute;left:var(--g);right:var(--g);bottom:calc(18px + var(--sb));text-align:center;color:var(--txt);text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}
 main{transition:opacity .9s .25s}.carga main,.carga header{opacity:0}#puerta:not(.simple) .tt,#puerta:not(.simple) #pct{opacity:0}#puerta.simple .tt{top:auto;bottom:22%;translate:none}#puerta.simple #pct{top:26%;font-weight:800;font-size:clamp(70px,16vh,130px)}.dentro #puerta{pointer-events:none;background:none}.dentro #puerta>*{opacity:0}
 </style>
 <div id="puerta">
   <div class="tt" data-t aria-label="Rotu Roto"><span>Rotu Roto</span></div>
   <div id="barra" class="sr" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100"></div><span id="pct" aria-hidden="true">0</span>
+  <p id="toca" class="m" hidden>Toca la pantalla:<br>sonido y movimiento</p>
   <p class="av m">Hay luces que parpadean fuerte</p>
 </div>
 
@@ -127,10 +128,10 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
   <div class="bt ig"><canvas aria-hidden="true"></canvas><a href="https://www.instagram.com/rotu_roto/"><span class="m">Instagram<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b data-r="@rotu_roto">@rotu_roto</b></a></div><small>© 2026 Rotu Roto</small></div>
 </section>
 </main>
-<script src="shaders.js?v=14"></script>
-<script src="visual.js?v=14"></script>
-<script src="carga.js?v=14"></script>
-<script src="interfaz.js?v=14"></script>
+<script src="shaders.js?v=15"></script>
+<script src="visual.js?v=15"></script>
+<script src="carga.js?v=15"></script>
+<script src="interfaz.js?v=15"></script>
 <script src="musica.js" async></script>
 </body>
 </html>
