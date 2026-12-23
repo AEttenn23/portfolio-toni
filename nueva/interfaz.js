@@ -54,21 +54,28 @@ const ui={
   if(nB++%2)return;espectro();for(const e of vb){const v=e.dataset.vivo==='b'?R.bombo:R.hihat,n=Math.round(v*8);e.textContent='█'.repeat(n)+'░'.repeat(8-n)}}};
 function espectro(){if(suena&&aEsp){espD=espD||new Uint8Array(aEsp.frequencyBinCount);aEsp.getByteFrequencyData(espD)}   // cinco barras en el boton de sonido
  ex.clearRect(0,0,36,24);ex.fillStyle='#f1f7fb';[60,180,700,2600,8500].forEach((f,i)=>{const x=suena&&espD?Math.max(0,(espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.38+i*.03)/.5):0;ex.fillRect(i*8,24-Math.max(3,Math.min(24,x*24)),4,24)});if(secc&&secc.id==='contacto')barrasBt()}
-// Botones de contacto: trozos de cinta. Cada linea es una frecuencia (graves abajo) que entra a jirones por la derecha; el bombo rasga la caja y las letras
-const btc=[...document.querySelectorAll('.bt')].map((bt,k)=>{const e=bt.querySelector('canvas'),o={bt,e,x:e.getContext('2d'),v:[],k,b:bt.querySelector('b'),t:[...bt.querySelectorAll('a,button')].map(q=>({q,n:0,on:false}))};
- for(const z of o.t){z.q.addEventListener('pointerenter',()=>z.on=true);for(const n of['pointerleave','pointercancel'])z.q.addEventListener(n,()=>z.on=false);z.q.addEventListener('focus',()=>z.on=z.q.matches(':focus-visible'));z.q.addEventListener('blur',()=>z.on=false)}return o});
+// Botones de contacto: pintadas de spray. La mancha se genera una vez (3 versiones) y cambia con cada bombo; chorretea con el bombo y salpica con el hi-hat
 const az=n=>{const s=Math.sin(n*12.9898)*43758.5453;return s-Math.floor(s)};
-function barrasBt(){const T=performance.now()/1000,mov=!quieto,g=suena&&mov?R.bombo:0;for(const o of btc){const M=18,w=o.e.clientWidth,h=o.e.clientHeight,d=Math.min(2,devicePixelRatio||1),x=o.x;if(!w)continue;if(o.e.width!==Math.round(w*d)||o.e.height!==Math.round(h*d)){o.e.width=Math.round(w*d);o.e.height=Math.round(h*d)}
-  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const P=3,n=Math.ceil(h/P),W=w-2*M,paso=mov?Math.floor(T*12):0,golpe=mov?Math.floor(T*7)+o.k*31:0,tx=M+20+o.b.offsetWidth+16;
-  for(const z of o.t){z.n+=((z.on||z.q.classList.contains('ya')?1:0)-z.n)*(mov?.34:1);z.q.classList.toggle('on',z.n>.55)}
-  for(let i=0;i<n;i++){const y=i*P,u=1-i/n,f=60*Math.pow(150,u),e=suena&&espD&&mov?cl((espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.32+.26*u)/.62):.07+.09*az(i*3.1+Math.floor(paso/6));o.v[i]=Math.max(e,(o.v[i]||0)*.80);
-   const ban=Math.floor(i/(2+Math.floor(az(golpe)*5))),rasga=az(ban*7.7+golpe)>1-.55*g?(az(ban*2.3+golpe)-.5)*74*g:0,l=M+(az(i*1.7)-.5)*9+(az(i+paso)-.5)*3+rasga,q=w-M+(az(i*2.9+4)-.5)*13+(az(i*1.3+paso)-.5)*4+rasga;
-   x.fillStyle=i%2?'rgba(3,8,15,.80)':'rgba(8,16,27,.72)';x.fillRect(l,y,q-l,P);
-   let p=q,c=o.v[i]*W*(.55+.55*az(i*5.3+paso*.37)),s=i*13.7+paso*1.9;while(c>0){const a=5+az(s)*az(s+1)*90,k=az(s+2);p-=a;c-=a;if(p<l)break;x.globalAlpha=(p<tx?.20:.92)*(.55+.45*az(s+3));x.fillStyle=k>.93?'#fff':k>.42?'#a3c0d4':k>.16?'#50647a':'#1f4a9c';x.fillRect(p,y,a,P-.6);const v=2+az(s+4)*13;p-=v;c-=v;s+=7.3}x.globalAlpha=1;
-   // al pasar o tocar, la senal se llena linea a linea
-   for(const z of o.t)if(z.n>.02&&az(i*9.1)<z.n*1.15){const a=M+z.q.offsetLeft,b=a+z.q.offsetWidth,ex=o.t.length>1;x.fillStyle=i%2?'#a3c0d4':'#bcd5e6';const A=a<=M+1?l:a+(az(i*3.3+paso)-.5)*8,B=b>=w-M-1?q:b+(az(i*3.3+paso)-.5)*8+(ex?0:0);x.fillRect(A,y,(B-A)*Math.min(1,z.n*1.2),P)}}
-  // las letras se parten con el bombo
-  const E=o.b.style,rr=g>.30;E.setProperty('--r',rr?1:0);if(rr&&o.g!==golpe){o.g=golpe;const a=az(golpe+.3)*62,b=az(golpe+.9)*62,q=()=>((az(golpe+Math.random())-.5)*34*g).toFixed(1)+'px';E.setProperty('--a1',a.toFixed(0)+'%');E.setProperty('--a2',(100-a-14-az(golpe)*14).toFixed(0)+'%');E.setProperty('--b1',b.toFixed(0)+'%');E.setProperty('--b2',(100-b-12-az(golpe+2)*14).toFixed(0)+'%');E.setProperty('--ax',q());E.setProperty('--bx',q())}}}
+const btc=[...document.querySelectorAll('.bt')].map((bt,k)=>{const e=bt.querySelector('canvas'),a=bt.querySelector('a'),o={e,x:e.getContext('2d'),k,b:bt.querySelector('b'),n:0,on:false,man:null,gotas:[],pun:[],ver:0,gA:0,hA:0,t:0};
+ const chof=()=>{o.on=true;if(!quieto)salpica(o,26)},fuera=()=>o.on=false;a.addEventListener('pointerenter',chof);for(const n of['pointerleave','pointercancel','blur'])a.addEventListener(n,fuera);a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))chof()});return o});
+function salpica(o,n){const r=o.r;if(!r)return;for(let i=0;i<n&&o.pun.length<150;i++){const a=Math.random()*6.283,d=.86+Math.random()**2*.42;o.pun.push({x:r.x+r.w/2+Math.cos(a)*r.w/2*Math.min(1.04,d),y:r.y+r.h/2+Math.sin(a)*r.h/2*d*1.15,r:.5+Math.random()**4*3.4,v:1})}}
+// Boquilla ancha: centro tapado y borde que se deshace en grano
+function mancha(w,h,r,s,color){const c=document.createElement('canvas'),d=1.5;c.width=Math.round(w*d);c.height=Math.round(h*d);const x=c.getContext('2d'),I=x.createImageData(c.width,c.height),D=I.data,P=[],n=3,R=r.h*.205;
+ for(let i=0;i<n;i++)P.push({y:r.y+r.h*(.22+.56*i/(n-1))+(az(s+i)-.5)*5,a:r.x+R*.7+az(s*2+i*3)*r.w*.055,b:r.x+r.w-R*.7-az(s*3+i*5)*r.w*.075,m:(az(s*5+i)-.5)*r.h*.12,f:.012+az(s+i*7)*.016,q:az(s*7+i)*6});
+ let k=0;for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++,k+=4){const X=i/d,Y=j/d;let q=99;for(const p of P){const u=X<p.a?p.a:X>p.b?p.b:X,yy=p.y+Math.sin(u*p.f*2+p.q)*3+p.m*((u-p.a)/(p.b-p.a)-.5),e=Math.hypot(X-u,Y-yy);if(e<q)q=e}
+  const z=q-R,g=Math.random();let a=z<0?.93+.07*g:0;if(z>=0){const den=Math.exp(-z*z/62)*.95+.045*Math.exp(-z/15);a=g<den?.45+.55*Math.random():0}
+  if(a){const l=Math.min(1,Math.max(0,-z/R))*13+(g-.5)*9;D[k]=color[0]+l;D[k+1]=color[1]+l*.8;D[k+2]=color[2]+l*.6;D[k+3]=a*255}}
+ x.putImageData(I,0,0);return c}
+function barrasBt(){const T=performance.now()/1000,mov=!quieto,g=suena&&mov?R.bombo:0,ht=suena&&mov?R.hihat:0;for(const o of btc){const w=o.e.clientWidth,h=o.e.clientHeight,d=Math.min(2,devicePixelRatio||1),x=o.x;if(!w)continue;const dt=Math.min(.1,T-o.t);o.t=T;
+  if(!o.man||o.w!==w||o.h!==h){o.w=w;o.h=h;o.e.width=Math.round(w*d);o.e.height=Math.round(h*d);o.r={x:18,y:30,w:w-36,h:o.b.offsetHeight};const r=o.r;o.man=[1,2,3].map(i=>mancha(w,h,r,i*17+o.k*5,[163,192,212]));o.som=mancha(w,h,r,17+o.k*5,[24,62,140]);
+   o.gotas=[];const n=Math.round(6+w/90);for(let i=0;i<n;i++){const a=az(i*3.7+o.k*11);o.gotas.push({x:r.x+r.w*(.06+.88*a),w:1.2+az(i*7.3+o.k)**2*3.6,m:7+az(i*5.1+o.k*3)**1.8*(h-r.y-r.h-12),l:0})}for(const q of o.gotas)q.l=q.m*(.25+.5*az(q.x))}
+  const r=o.r,golpe=g>.85&&o.gA<=.85;o.gA=g;if(golpe){o.ver=(o.ver+1)%3;for(const q of o.gotas)if(Math.random()>.35)q.l+=2+Math.random()*9}if(ht>.7&&o.hA<=.7)salpica(o,9);o.hA=ht;o.n+=((o.on?1:0)-o.n)*(mov?.28:1);
+  x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const cx=w/2,cy=r.y+r.h/2,pon=(c,X,Y,e)=>x.drawImage(c,cx-cx*e+X,cy-cy*e+Y,w*e,h*e);
+  pon(o.som,5+g*5,5+g*4,1);pon(o.man[o.ver],0,0,1+g*.022+o.n*.03);if(o.n>.02){x.globalCompositeOperation='source-atop';x.globalAlpha=o.n*.75;x.fillStyle='#f4f9fc';x.fillRect(0,0,w,h);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+  const co=o.n>.5?'#e6f0f6':'#a3c0d4';x.fillStyle=x.strokeStyle=co;x.lineCap='round';const y0=r.y+r.h*.86;
+  for(const q of o.gotas){if(q.l>q.m)q.l=q.m;else if(suena&&mov)q.l=Math.max(q.m*.2,q.l-dt*2.2);x.lineWidth=q.w;x.beginPath();x.moveTo(q.x,y0);x.lineTo(q.x,y0+r.h*.14+q.l);x.stroke();x.beginPath();x.ellipse(q.x,y0+r.h*.14+q.l,q.w*.72,q.w*1.05,0,0,7);x.fill()}
+  o.pun=o.pun.filter(p=>(p.v-=dt*2.4)>0);for(const p of o.pun){x.globalAlpha=Math.min(1,p.v*2.2);x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}x.globalAlpha=1;
+  o.b.style.transform=mov?`rotate(${((o.k?1:-1)*1.6+(suena?(az(o.ver+o.k*4)-.5)*2.2*g:0)).toFixed(2)}deg) scale(${(1+g*.045+o.n*.04).toFixed(3)})`:'rotate(-1.5deg)'}}
 
 // ---------- Entrada y musica ----------
 // Se entra solo. El sonido y el sensor los libera el navegador con el primer toque, sea donde sea
