@@ -111,6 +111,9 @@ void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=fl
   const c=camara(),k=vert?1:1-o.rev,cam=[c[0]*k,c[1]*k,c[2]*k,c[3]*k],L=vert?EDIF.v:EDIF.h,av=avance(vert),golpe=suena?R.bombo:0;
   // punto de fuga en pantalla, para la luz
   const fy=vert?.46+(.5-.0872*14.97/36-.46)*1.1:.4836-.0875*.756*1.7778*1.03,lx=.5-cam[3]*(vert?.8:.7)*vx,ly=.5+(fy-.5)*vy;o.fuga=ly;
+  const un={uS:[o.P,o.rev,t%600,golpe],uL:[lx,ly,s,base],uTi:[tilt.x*.022,tilt.y*.012]};
+  const echa=()=>{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);pasa('obra_pon',[o.S],null,un);o.pintada=true;gl.disable(gl.BLEND);gl.clearColor(0,0,0,1)};
+  if(!retenida&&o.S&&(o.salta=!o.salta))return echa();   // al abrirse ya se pinta tambien la calle: la cinta se rehace un cuadro si y otro no
   // unas 500 lineas de alto en horizontal, 760 en vertical: grano de cinta y ligero para el movil
   const h=Math.round((vert?600:520)/4)*4,w=Math.round(h*s/4)*4,D=fb('obra',w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,D.f);if(!D.rb){if(o.prof)gl.deleteRenderbuffer(o.prof);D.rb=o.prof=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,D.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,D.rb)}
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);
@@ -120,6 +123,6 @@ void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=fl
   u=pon_(G.pt);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(u.uPx,1);gl.uniform1f(u.uAlto,h);
   if(G.puntos)for(const r of[1,0]){gl.uniform1f(u.uEsp,r);cada(u,(e,d)=>{gl.bindVertexArray(G.vas[e]);gl.drawArrays(gl.POINTS,0,Math.round(N*lod*(r?.25:.6)*Math.min(1,Math.max(.10,28/d))))})}
   gl.depthMask(true);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindVertexArray(null);
-  const un={uS:[o.P,o.rev,t%600,golpe],uL:[lx,ly,s,base],uTi:[tilt.x*.022,tilt.y*.012]};cartel(w,h,String(Math.round(o.P*100)).padStart(2,'0'));o.v=(o.v||0)^1;const S=pasa('obra_senal',[D,fb('obra'+(o.v^1),w,h),G.cartel],fb('obra'+o.v,w,h),un);
-  gl.enable(gl.BLEND);pasa('obra_pon',[S],null,un);o.pintada=true;gl.disable(gl.BLEND);gl.clearColor(0,0,0,1)};
+  cartel(w,h,String(Math.round(o.P*100)).padStart(2,'0'));o.v=(o.v||0)^1;o.S=pasa('obra_senal',[D,fb('obra'+(o.v^1),w,h),G.cartel],fb('obra'+o.v,w,h),un);
+  echa()};
  return o})();
