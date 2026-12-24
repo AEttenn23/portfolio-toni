@@ -54,14 +54,12 @@ const ui={
  sonido(){if(suena){primera=false;ui.tema(tema.n)}const b=$('#play');b.setAttribute('aria-pressed',suena);b.setAttribute('aria-label',suena?'Parar la música':'Poner música')},
  visual(v){acento=ACENTO[v];document.documentElement.style.setProperty('--a',acento)},
  cuadro(t,cab){B.classList.toggle('fuera',cab);if(secc&&secc!==secA){secA=secc;}
-  escena(t);letras();
+  escena(t);letras();if(secc&&secc.id==='contacto')polvo.pinta(t);
   if(nB++%2)return;espectro();for(const e of vb){const v=e.dataset.vivo==='b'?R.bombo:R.hihat,n=Math.round(v*8);e.textContent='█'.repeat(n)+'░'.repeat(8-n)}}};
 function espectro(){if(suena&&aEsp){espD=espD||new Uint8Array(aEsp.frequencyBinCount);aEsp.getByteFrequencyData(espD)}   // cinco barras en el boton de sonido
- ex.clearRect(0,0,36,24);ex.fillStyle='#f1f7fb';[60,180,700,2600,8500].forEach((f,i)=>{const x=suena&&espD?Math.max(0,(espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.38+i*.03)/.5):0;ex.fillRect(i*8,24-Math.max(3,Math.min(24,x*24)),4,24)});if(secc&&secc.id==='contacto')barrasBt()}
-// Contacto: bolsas zip renderizadas en Blender. Dan un tiron con el bombo, les brilla el plastico y siguen un poco la inclinacion del movil
-const btc=[...document.querySelectorAll('.bt')].map((e,k)=>{const o={e,k,b:e.querySelector('.br'),n:0,on:false,g:0,gA:0,s:1};e.addEventListener('pointerenter',()=>o.on=true);for(const n of['pointerleave','pointercancel','blur'])e.addEventListener(n,()=>o.on=false);e.addEventListener('focus',()=>o.on=e.matches(':focus-visible'));return o});
-function barrasBt(){if(quieto)return;for(const o of btc){const g=suena?R.bombo:0;if(g>.85&&o.gA<=.85)o.s=-o.s;o.gA=g;o.g+=(g-o.g)*.5;o.n+=((o.on?1:0)-o.n)*.2;
- o.e.style.transform=`translate(${(tilt.x*(o.k?-7:-11)).toFixed(1)}px,${(tilt.y*6).toFixed(1)}px) rotate(${(o.s*o.g*1.1+tilt.x*1.2+o.n*(o.k?1.5:-1.5)).toFixed(2)}deg) scale(${(1+o.g*.022+o.n*.035).toFixed(3)})`;o.b.style.opacity=(o.g*.45+o.n*.35).toFixed(2)}}
+ ex.clearRect(0,0,36,24);ex.fillStyle='#f1f7fb';[60,180,700,2600,8500].forEach((f,i)=>{const x=suena&&espD?Math.max(0,(espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.38+i*.03)/.5):0;ex.fillRect(i*8,24-Math.max(3,Math.min(24,x*24)),4,24)});}
+// Contacto: las bolsas no se mueven, se mueve el polvo de dentro (polvo.js). Se prepara cuando falta poco para llegar
+new IntersectionObserver((l,o)=>{if(l.some(x=>x.isIntersecting)){o.disconnect();polvo.carga()}},{rootMargin:'120% 0px'}).observe($('#contacto'));
 
 // ---------- Entrada y musica ----------
 // Se entra solo. El sonido y el sensor los libera el navegador con el primer toque, sea donde sea
