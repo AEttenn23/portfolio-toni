@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Ajustes rapidos (mismos valores que los faders) ----------
 const MUSICA='media/musica.mp3';
-let cancion=null,pideC=false;const bajaCancion=()=>{if(pideC)return;pideC=true;fetch(MUSICA).then(r=>r.ok?r.blob():null).then(b=>{if(b)cancion=URL.createObjectURL(b.type.startsWith('audio')?b:new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{})};   // si se toca antes de que baje, suena directa desde el archivo
+let cancion=null,pideC=false;const bajaCancion=()=>{if(pideC)return;pideC=true;fetch(MUSICA,{priority:'low'}).then(r=>r.ok?r.blob():null).then(b=>{if(b)cancion=URL.createObjectURL(b.type.startsWith('audio')?b:new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{})};   // si se toca antes de que baje, suena directa desde el archivo
 const LOOPS=[['plano',16],['neon',16],['negativo',16],['grito',2],['playa',16],['sombra',16],['barras',16],['cara',16]];  // pads 1 a 8: video y tiempos por vuelta
 const VASCA=[0,1,2],VASCA2=[3,4,5,6,7], CAMBIO=4, REPOSO=.06, BPM_SIN_SONIDO=100;
 const MESA={
@@ -52,12 +52,14 @@ function tex(w=1,h=1,fl=false){const t=gl.createTexture();gl.bindTexture(gl.TEXT
 function fbo(w,h,fl){const o=tex(w,h,fl);o.f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,o.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,o.t,0);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);return o}
 const F={},fb=(n,w,h,fl)=>F[n]&&F[n].w===w&&F[n].h===h?F[n]:(F[n]&&(gl.deleteTexture(F[n].t),gl.deleteFramebuffer(F[n].f)),F[n]=fbo(w,h,fl));
 function subir(o,src){gl.bindTexture(gl.TEXTURE_2D,o.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);o.w=src.videoWidth||src.width;o.h=src.videoHeight||src.height}
+let franja=0;   // en vertical, de los visuales apaisados solo se ve el centro: parte del ancho que se calcula (0 = todo)
 // pasa(shader, texturas de entrada, destino, uniforms)
 function pasa(n,ent,dst,un={}){const P=prog(n,ent.length);gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);const w=dst?dst.w:cv.width,h=dst?dst.h:cv.height;gl.viewport(0,0,w,h);
  ent.forEach((e,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,e.t);const l=P.u[`sTD2DInputs[${i}]`]||(i===0&&P.u.sTD2DInputs);if(l)gl.uniform1i(l,i);const r=P.u[`uTD2DInfos[${i}].res`];if(r)gl.uniform4f(r,1/e.w,1/e.h,e.w,e.h)});
  if(P.u['uTDOutputInfo.res'])gl.uniform4f(P.u['uTDOutputInfo.res'],1/w,1/h,w,h);
  for(const k in un){const l=P.u[k],v=un[k];if(l)v.length===undefined?gl.uniform1f(l,v):gl['uniform'+v.length+'fv'](l,v)}
- gl.drawArrays(gl.TRIANGLES,0,3);return dst}
+ const fr=dst&&franja&&w>400;if(fr){gl.enable(gl.SCISSOR_TEST);gl.scissor(Math.floor(w*(1-franja)/2),0,Math.ceil(w*franja),h)}
+ gl.drawArrays(gl.TRIANGLES,0,3);if(fr)gl.disable(gl.SCISSOR_TEST);return dst}
 SH.gauss=`uniform vec3 uG;
 void main(){vec3 d=vec3(0.0);vec4 a=vec4(0.0);float w=0.0;for(int i=-12;i<=12;i++){float x=float(i)/12.0*2.5,g=exp(-0.5*x*x);a+=texture(sTD2DInputs[0],vUV.st+uG.xy*x*uG.z)*g;w+=g;}fragColor=a/w;}`;
 SH.copia='void main(){fragColor=vec4(texture(sTD2DInputs[0],vUV.st).rgb,1.0);}';
@@ -149,7 +151,8 @@ const pon=v=>{if(quieto&&!gesto||v.frenado||v.pide)return;v.pide=true;const p=v.
 // Con el ahorro de bateria el iPhone frena los videos hasta un toque: entonces, y solo entonces, se desbloquean todos con ese toque
 let libresV=false;function desbloquea(){if(libresV||!Object.values(bote).some(e=>e.frenado))return;libresV=true;for(const n in bote){const e=bote[n],o=vids[n];e.frenado=false;e.pide=false;if(e.src){const p=e.play();if(p)p.then(()=>{if(!o||o.uso<cuadro-20)e.pause()},()=>{})}else e.load()}}
 // Para entrar se usa una version ligera de la calle (1 MB); en ordenador, la buena baja al final y la releva sin corte; en movil se queda esta, que es la que mueve con soltura
-const LIGERO={calle:'_l',calle_v:'_m',cielo:'_m'};
+const red=navigator.connection||{},floja=red.saveData||red.downlink<2||/[23]g/.test(red.effectiveType||'');   // solo con mala red el ordenador entra con la ligera
+const LIGERO=chico?{calle:'_l',calle_v:'_h',cielo:'_m'}:floja?{calle:'_l',cielo:'_m'}:{};
 async function mejora(n){const o=vids[n];if(!o||!o.v||n==='cielo'&&chico)return;try{const q=await fetch('media/'+n+'.mp4'+(n==='calle_v'?'?v=6':''));if(!q.ok)return;const b=await q.blob(),a=o.v;delete bote[n];const e=nuevoV(n);bote[n]=a;
   const fuera=()=>{e.removeAttribute('src');e.load();e.remove()};e.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));e.load();e.play().catch(()=>{});
   for(let k=0;k<100&&e.readyState<2;k++)await espera(50);if(e.readyState<2||a.frenado)return fuera();
@@ -293,16 +296,16 @@ async function precarga(v){for(const k of[v,orden[orden.indexOf(v)+1]])for(const
 // Orden de descarga: primero la calle, sola, y se entra en cuanto esta; los demas bajan despues de tres en tres, en el orden en que salen al deslizar.
 // De cada uno se deja subido el primer cuadro y dibujado una vez, para que aparezca al momento
 const TODO={hecho:0,total:1,listos:false,peso:0,rec:0};
-const PESO={calle:1.03,calle_v:1.58,cielo:.15,neon:6.7,negativo:3,plano:.44,playa:3.7,sombra:2.3,grito:.62,barras:4.8,cara:3.5,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
+const PESO={calle:LIGERO.calle?1.03:8.4,calle_v:2.3,cielo:LIGERO.cielo?.15:1.2,neon:6.7,negativo:3,plano:.44,playa:3.7,sombra:2.3,grito:.62,barras:4.8,cara:3.5,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
 async function compilado(){if(!paral)return;for(let q=0;q<200&&ok;q++){if(Object.values(crudos).every(c=>gl.getProgramParameter(c.p,paral.COMPLETION_STATUS_KHR)))return;await espera(50)}}
 async function cargaTodo(){const c=navigator.connection,poco=c&&(c.saveData||/2g/.test(c.effectiveType||'')),vs=poco?['calle']:['calle','vasca','vasca2','paella','webi'],L=[...new Set(vs.flatMap(k=>PRE[k]))];L.forEach(nuevoV);TODO.lista=L;TODO.peso=L.reduce((a,n)=>a+(PESO[n]||3),0)*1e6;TODO.total=vs.length;
  for(const[n,e]of[['salida',3],[calleN(),calleN()==='calle_v'?1:2],['copia',1]])crudo(n,e);
  const resto=async()=>{for(const[n,e]of[['loops_luces',2],['loops_brillos',2],['gauss',1],['destello',1],['loops_acabado',3],['paella',1],['webi_luces',1],['webi_brillos',1],['webi_brillo_rojo',1],['webi_optica',5],['webi_acabado',3]]){if(!ok)return;crudo(n,e);await compilado();await espera(chico?160:60)}};
- let i=0;const hilo=async()=>{while(i<L.length&&ok){try{await video(L[i++]).pr}catch(e){}}};const hilos=[];for(const n of PRE.calle){i++;hilos.push(video(n).pr.catch(()=>{}))}await Promise.all(hilos);bajaCancion();
+ let i=0;const hilo=async()=>{while(i<L.length&&ok){try{await video(L[i++]).pr}catch(e){}}};const hilos=[];for(const n of PRE.calle){i++;hilos.push(video(n).pr.catch(()=>{}))}await Promise.all(hilos);
  for(const k of vs){for(const n of PRE[k]){while(ok&&!vids[n])await espera(60);try{await vids[n].pr}catch(e){}
    for(let q=0;ok&&q<60&&vids[n].last<0;q++){const o=usa(n,n.startsWith('calle')?1:0);if(o.last<0)await espera(50)}if(vids[n].v&&!n.startsWith('calle'))vids[n].v.pause()}
   if(!ok)break;await compilado();try{dibuja(k)}catch(e){}TODO.hecho++;if(k==='calle'){for(let q=0;retenida&&q<200;q++)await espera(50);await espera(1500);hilos.push(hilo());if(!chico)hilos.push(hilo());await resto()}await espera(chico?700:300)}
- await Promise.all(hilos);TODO.listos=true;if(!poco&&!chico){await espera(1500);for(const n of PRE.calle)await mejora(n)}}
+ await Promise.all(hilos);TODO.listos=true;if(!poco&&!chico){await espera(1500);for(const n of PRE.calle)if(LIGERO[n])await mejora(n)}}
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 function avanceCalle(){let b=0,q=0;for(const n of PRE.calle){const o=vids[n],p=PESO[n];q+=p;if(o)b+=o.v?p:Math.min(p,(o.rec||0)/(o.tot||p*1e6)*p)}return b/q}
 
@@ -310,7 +313,7 @@ const FOTO={calle:'a_calle',vasca:'a_vasca',vasca2:'playa',webi:'a_webi',paella:
 function foto(n){const k=n==='paella'&&H>W?'paella':n==='calle'&&calleN()==='calle_v'?'a_calle_v':FOTO[n];if(!fotos[k]){const f=fotos[k]={x:null},i=new Image();i.onload=()=>{const x=tex();gl.activeTexture(gl.TEXTURE0);subir(x,i);f.x=x};i.src='media/'+k+'.jpg'}return fotos[k].x}
 // Si el telefono no llega a la fluidez, la calle en 3D baja de resolucion sola (864, 648, 486): empieza en 648 y sube a 864 cuando todo ha terminado de bajar y va sobrado
 // Escalones de calidad en movil [escala de la calle, densidad de pantalla]. Baja solo si bajar sirve de algo: si va igual (bajo consumo, por ejemplo), vuelve a subir
-const NIV=[[.8,2],[.6,2],[.6,1.5],[.45,1.5],[.45,1]];let niv=chico?1:0,escC=chico?.6:1,cuT=[],previo=0,sentido=0,fijo=false,repaso=false,medT=0;
+const NIV=[[.8,2],[.6,2],[.6,1.5],[.45,1.5],[.45,1]];let niv=0,escC=chico?.8:1,cuT=[],previo=0,sentido=0,fijo=false,repaso=false,medT=0;
 function ponNiv(n){niv=cl(n,0,NIV.length-1);escC=NIV[niv][0];cuT=[]}
 function vigilaMovil(dt){if(dt>.25)return;cuT.push(dt);if(cuT.length<50)return;const q=cuT.slice(6).sort((a,b)=>a-b),m=medT=q[q.length>>1];cuT=[];if(TODO.listos&&!repaso){repaso=true;fijo=false;sentido=0}if(fijo)return;
  if(sentido===1){sentido=0;if(m>previo*.92){ponNiv(niv-1);fijo=true;return}}
@@ -319,7 +322,7 @@ function vigilaMovil(dt){if(dt>.25)return;cuT.push(dt);if(cuT.length<50)return;c
 if(!chico){RW=1920;RH=1080}let lentasH=0,cuadrosH=0;   // en ordenador se pinta a 1080p; si el equipo no llega, baja a 720p
 function vigila(dt){if(RW>1280&&!document.hidden&&mixv>=1){cuadrosH++;if(dt>.034)lentasH++;if(cuadrosH>=90){if(lentasH>50){RW=1280;RH=720}lentasH=cuadrosH=0}}if(act!=='calle'||mixv<1||calleN()!=='calle_v'||!vids.calle_v||vids.calle_v.last<0||document.hidden){cuT=[];return}vigilaMovil(dt)}
 function dibuja(n){if(n==='calle'&&calleN()==='calle_v'){const d=fb('s_calle',Math.round(1080*escC/8)*8,Math.round(1920*escC/8)*8),h=V.calle(d);if(!h&&!d.hecho){const f=foto(n);if(f){pasa('copia',[f],d);d.hecho=true}}if(h&&n===act)efectos(d);d.hecho=h||d.hecho;return d}
- const v=n==='paella'&&H>W?[Math.round(Math.min(W,720)/2)*2,Math.round(Math.min(W,720)*H/W/2)*2]:[RW,RH];const d=fb('s_'+n,v[0],v[1]);const h=V[n](d);if(!h&&!d.hecho){const f=foto(n);if(f){pasa('copia',[f],d);d.hecho=true}}if(h&&n===act)efectos(d);d.hecho=h||d.hecho;return d}
+ const v=n==='paella'&&H>W?[Math.round(Math.min(W,720)/2)*2,Math.round(Math.min(W,720)*H/W/2)*2]:[RW,RH];const d=fb('s_'+n,v[0],v[1]);const ve=W/H/(v[0]/v[1])*zoom(n)/1.05+.14;franja=n!=='calle'&&n!=='paella'&&H>W&&ve<.9?ve:0;let h;try{h=V[n](d)}finally{franja=0}if(!h&&!d.hecho){const f=foto(n);if(f){pasa('copia',[f],d);d.hecho=true}}if(h&&n===act)efectos(d);d.hecho=h||d.hecho;return d}
 const FONDO={calle:0,vasca:1,vasca2:1,loops:1,webi:2,paella:2},tilt={x:0,y:0};
 const fondoN=n=>n==='calle'&&calleN()==='calle_v'?-1:FONDO[n];
 const zoom=n=>H>W&&n!=='calle'&&n!=='paella'?(n==='webi'?1.35:1.12):1;

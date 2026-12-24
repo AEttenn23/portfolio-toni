@@ -27,10 +27,11 @@ let oyendo=false,pedido=false,pidiendo=false,espera_=false;function oye(){if(!oy
 function pideSensor(boton){if(quieto||sensor||!tactil||pidiendo)return;
  if(estM!=='granted'){if(boton&&permisos)(pedido=true,permisos.request(['motion'])).then(()=>{},()=>{});return}   // al aceptar, la pagina se recarga
  const D=window.DeviceOrientationEvent,mal=()=>{if(boton)ui.aviso('El móvil no ha dado permiso para el sensor. Arrastra con el dedo.')};
- if(D&&D.requestPermission){const mio=pidiendo={};D.requestPermission().then(r=>{pedido=true;r==='granted'?oye():mal();cierraPide()},()=>{mal();if(!boton&&!pedido&&!B.classList.contains('dentro'))abrePide()}).finally(()=>{if(pidiendo===mio)pidiendo=false;retoma();setTimeout(retoma,600)})}else oye();   // sin nada antes: el iPhone exige que salga directo del toque
+ if(D&&D.requestPermission){const mio=pidiendo={};D.requestPermission().then(r=>{pedido=true;r==='granted'?oye():mal();faltaMov=false;if(faltaSon&&!suena)abrePide();else cierraPide()},()=>{mal();if(!boton&&!pedido&&!sessionStorageNo()){faltaMov=true;abrePide()}}).finally(()=>{if(pidiendo===mio)pidiendo=false;retoma();setTimeout(retoma,600)})}else oye();   // sin nada antes: el iPhone exige que salga directo del toque
  if(boton)setTimeout(()=>{if(oyendo&&!sensor)ui.aviso('El sensor no responde. Arrastra con el dedo.')},2500)}
 // Como en la web de referencia: si el iPhone necesita permiso, se pide con un boton claro durante la carga y no se entra hasta contestar. Si ya estaba dado, no sale
-const abrePide=()=>{if(espera_||sessionStorageNo())return;espera_=true;$('#pide').hidden=false;$('#toca').hidden=true},cierraPide=()=>{espera_=false;$('#pide').hidden=true};
+let faltaMov=false,faltaSon=false;   // que hay que pedir: permiso de movimiento (iPhone) y sonido (casi todos los navegadores)
+const abrePide=()=>{if(!faltaMov&&!faltaSon||B.classList.contains('dentro'))return;espera_=true;$('#si').innerHTML=faltaMov?'Entrar con sonido<br>y movimiento':'Entrar con sonido';$('#no').textContent=faltaMov?'Entrar sin movimiento':'Entrar en silencio';$('#pide').hidden=false;$('#toca').hidden=true},cierraPide=()=>{espera_=false;$('#pide').hidden=true};
 function sessionStorageNo(){try{return sessionStorage.getItem('sinMover')}catch(e){return null}}
 function mueveTxt(){mov.textContent='';if(!tactil){mov.innerHTML='Mueve el ratón';return}if(sensor){mov.innerHTML='Mueve el móvil';return}if(estM==='unavailable'||estM==='espera'){mov.innerHTML='Arrastra con el dedo';return}const b=document.createElement('button');b.className='m';b.style.cssText='text-align:right;text-decoration:underline;text-underline-offset:4px;min-height:44px';const pide=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission;b.textContent=pide?'Activar movimiento':'Mover con el móvil';b.onclick=()=>pideSensor(true);mov.append(b,document.createElement('br'),'o arrastra con el dedo')}
 mueveTxt();const cur=$('#cur');
@@ -91,22 +92,27 @@ let ini=null;addEventListener('touchstart',e=>{const q=e.changedTouches[0];ini={
 const limpio=e=>{if(e.type==='click')return true;const q=e.changedTouches&&e.changedTouches[0];return!!(q&&ini&&Math.hypot(q.clientX-ini.x,q.clientY-ini.y)<14)};
 const toque=e=>{if(e.target.closest&&e.target.closest('#pide'))return;   // esos dos botones van por su cuenta, con click, que es lo que Safari acepta siempre
  $('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
- if(primera&&!suena&&!play&&!(tecla&&(e.key===' '||e.key==='Escape'||e.key==='Tab'))){gesto=true;toca('toque')}else if(suena){primera=false;retoma()}
+ if(primera&&!suena&&!play&&!(tecla&&(e.key===' '||e.key==='Escape'||e.key==='Tab'))){gesto=true;toca('toque').then(()=>{if(suena){faltaSon=false;if(!faltaMov&&espera_)cierraPide()}})}else if(suena){primera=false;retoma()}
  if(!tecla){if(!oyendo&&!pedido&&(!B.classList.contains('dentro')||limpio(e)&&scrollY<innerHeight*.6&&!(e.target.closest&&e.target.closest('a,button'))))pideSensor(estM==='prompt');desbloquea()}};
 for(const n of['touchend','click','keydown'])addEventListener(n,toque,{passive:true});
-$('#si').onclick=()=>{gesto=true;if(!suena)toca('toque');pideSensor(true);desbloquea()};$('#no').onclick=()=>{gesto=true;pedido=true;try{sessionStorage.setItem('sinMover','1')}catch(e){}if(!suena)toca('toque');desbloquea();cierraPide()};
+$('#si').onclick=()=>{gesto=true;const m=faltaMov,p=suena?0:toca('toque');faltaSon=false;if(m)pideSensor(true);desbloquea();if(!m)Promise.resolve(p).finally(cierraPide)};
+$('#no').onclick=()=>{gesto=true;if(faltaMov){pedido=true;faltaMov=false;try{sessionStorage.setItem('sinMover','1')}catch(e){}if(!suena)toca('toque')}else primera=false;faltaSon=false;desbloquea();cierraPide()};
+// Se prueba con un silencio de una decima si el navegador deja sonar sin tocar. Si no deja, sale el boton; si deja, se entra directamente con musica
+if(!quieto)(async()=>{const n=800,d=new DataView(new ArrayBuffer(44+n));'RIFF'.split('').forEach((c,k)=>d.setUint8(k,c.charCodeAt(0)));d.setUint32(4,36+n,true);'WAVEfmt '.split('').forEach((c,k)=>d.setUint8(8+k,c.charCodeAt(0)));d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);'data'.split('').forEach((c,k)=>d.setUint8(36+k,c.charCodeAt(0)));d.setUint32(40,n,true);for(let k=0;k<n;k++)d.setUint8(44+k,128);
+ const u=URL.createObjectURL(new Blob([d.buffer],{type:'audio/wav'})),a=new Audio(u);try{await a.play()}catch(e){if(e.name==='NotAllowedError'&&!suena){faltaSon=true;abrePide()}}})();
 $('#play').onclick=()=>{primera=false;suena?calla():toca()};
 
 // ---------- Carga: la calle se monta con particulas (carga.js) y se convierte en el visual ----------
 const nom=tit.find(o=>o.e.closest('#puerta'));retenida=ok&&!quieto;if(!retenida)$('#puerta').classList.add('simple');   // sin WebGL o con movimiento reducido, nombre y numero van en texto normal
-if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false,finT=0,nube=false;via=true;obra.trae().finally(()=>{nube=true});if(ok)cargaTodo();else bajaCancion();setTimeout(bajaCancion,4000);
+if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false,finT=0,nube=false;via=true;obra.trae().finally(()=>{nube=true});if(ok)cargaTodo();bajaCancion();
 // Sin permiso de por medio (Android) el sensor va desde el principio. En iPhone hace falta un toque: se pide durante la carga y se espera a la respuesta antes de entrar
-if(tactil&&!quieto){if(estM==='granted')pideSensor(false);$('#toca').hidden=!!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)&&estM==='granted'}
+if(tactil&&!quieto){if(estM==='granted')pideSensor(false);}
+const tope_=chico?8000:12000;   // si la red falla, se entra igual con la foto
 (function carga(ms){const t=(ms||0)/1000,dt=Math.min(.5,Math.max(0,t-tC));tC=t;
  if(B.classList.contains('dentro')){obra.rev=Math.min(1,obra.rev+dt/1.0);if(obra.rev<1&&obra.viva)requestAnimationFrame(carga);else obra.suelta();return}
  if(obra.lista&&obra.pintada)$('#puerta').style.background='none';
  // Avance real: la nube, la musica, los datos del video de la calle y, al final, que el video tenga imagen
- const ya=performance.now()-tE,c=vids[PRE.calle[0]],calleOk=(!ok||ya>6000||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.hecho>0||ya>6000),quiere=lista||ya>7000?1:.1+avanceCalle()*.82;   // se entra con la calle lista; el resto baja por detras
+ const ya=performance.now()-tE,c=vids[PRE.calle[0]],calleOk=(!ok||ya>tope_||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.hecho>0||ya>tope_),quiere=lista||ya>tope_+1000?1:.1+avanceCalle()*.82;   // se entra con la calle lista; el resto baja por detras
  if(nube||obra.lista||ya>2500)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.85:1.6))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;$('#barra').setAttribute('aria-valuenow',pc);
  while(sueltos<libres.length&&pv>=(sueltos+1)/(libres.length+.5))sueltas.set(nom.c[libres[sueltos++]],0);
  if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);retenida=false;finT=ya}
