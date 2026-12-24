@@ -127,11 +127,11 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 </section>
 </main>
 <script>// El servidor deja la pagina 10 min en la cache del movil: se comprueba si hay version nueva y, si la hay, se recarga una sola vez
-(async()=>{try{const v=t=>(t.match(/polvo\.js\?v=(\d+)/)||[])[1],b=v(await(await fetch(location.href.split('#')[0],{cache:'reload'})).text());const a=v(document.querySelector('script[src*="polvo.js"]').src);if(b&&+b>+a&&sessionStorage.getItem('ver')!==b){sessionStorage.setItem('ver',b);location.reload()}}catch(e){}})()</script>
-<script src="shaders.js?v=33"></script>
-<script src="visual.js?v=33"></script>
-<script src="carga.js?v=33"></script>
-<script src="polvo.js?v=33"></script>
-<script src="interfaz.js?v=33"></script>
+(async()=>{try{const v=t=>(t.match(/polvo\.js\?v=(\d+)/)||[])[1],b=v(await(await fetch(location.href.split('#')[0],{cache:'reload'})).text());if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));const a=v(document.querySelector('script[src*="polvo.js"]').src);if(b&&+b>+a&&sessionStorage.getItem('ver')!==b){sessionStorage.setItem('ver',b);location.reload()}}catch(e){}})()</script>
+<script src="shaders.js?v=34"></script>
+<script src="visual.js?v=34"></script>
+<script src="carga.js?v=34"></script>
+<script src="polvo.js?v=34"></script>
+<script src="interfaz.js?v=34"></script>
 </body>
 </html>
