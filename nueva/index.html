@@ -12,7 +12,6 @@
 <link rel="preload" href="media/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Archivo;src:url(media/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-@font-face{font-family:Firma;src:url(media/firma.woff2) format("woff2");font-display:swap}   /* Sedgwick Ave Display, licencia SIL OFL 1.1 */
 @font-face{font-family:Martian;src:url(media/mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
 :root{color-scheme:dark;--ice:#9cd3fa;--a:#9cd3fa;--txt:#f1f7fb;--dim:#a7b8c5;--li:rgba(214,234,248,.2);--mo:Martian,ui-monospace,Menlo,monospace;--g:max(28px,env(safe-area-inset-left,0px));--bar:0px;--sb:env(safe-area-inset-bottom,0px);--q:cubic-bezier(.7,0,.15,1)}
 *{box-sizing:border-box;min-width:0}html.carga,html.carga body{overflow:hidden;touch-action:none}html{overscroll-behavior:none;overflow-x:clip;background:#000;scroll-behavior:smooth;scroll-snap-type:y proximity;scroll-padding:0;-webkit-text-size-adjust:100%}
@@ -113,25 +112,22 @@ header a{pointer-events:auto;text-decoration:none;padding:8px 0;justify-self:sta
 <style>
 #contacto{min-height:600px;scroll-snap-align:end}
 #contacto .tt{left:var(--g);right:var(--g);top:calc(84px + env(safe-area-inset-top,0px));translate:none;font-size:min(9.5vw,21vh);line-height:.95}#contacto .tt span{margin:0}#contacto .tt span:nth-child(2){margin-left:.9em}
-#contacto .c{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 26px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px 64px}
-/* botones: pintadas. El spray, los chorretones y las salpicaduras los pinta interfaz.js en el lienzo; el texto es texto */
-.bt{position:relative}.bt canvas{position:absolute;left:-18px;top:14px;width:calc(100% + 36px);height:calc(100% + 26px);pointer-events:none}
-.bt a{position:relative;display:block;text-decoration:none}.bt .m{display:flex;align-items:center;gap:10px;height:44px;text-shadow:0 0 4px #02060b,0 0 10px #02060b}
-.bt b{display:flex;align-items:center;justify-content:center;height:clamp(84px,14vh,132px);font:400 clamp(34px,4.7vw,80px)/1 Firma,cursive;color:#04080e;white-space:nowrap;padding-top:.08em}.bt.ig b{font-size:clamp(50px,5.4vw,88px)}
-.bt button{position:absolute;right:0;top:0;display:flex;align-items:center;gap:10px;height:44px;padding:0 0 0 16px}
-.bt svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
-@media(hover:hover){.bt button:hover,.bt a:hover .m{color:var(--a)}}
-#contacto small{grid-column:1/-1;font:400 12.5px/1 var(--mo);margin-top:16px;text-shadow:0 0 8px #000}
-@media(max-width:760px){#contacto .tt{font-size:min(14.6vw,11vh);line-height:.94}#contacto .tt span:nth-child(2){margin-left:.55em}#contacto .c{grid-template-columns:minmax(0,1fr);gap:10px}.bt b{height:78px;font-size:min(9.3vw,46px)}.bt.ig b{font-size:min(14.5vw,70px)}}
+#contacto .c{position:absolute;left:var(--g);right:var(--g);bottom:calc(var(--sb) + 26px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 40px;align-items:end}
+.bt{position:relative;display:block;width:min(100%,53vh);justify-self:end;will-change:transform;-webkit-tap-highlight-color:transparent}.bt.ig{width:min(100%,47vh)}.bt img{display:block;width:100%;height:auto}.bt .br{position:absolute;inset:0;opacity:0;mix-blend-mode:plus-lighter}
+#copia{display:flex;align-items:center;gap:10px;min-height:44px;justify-self:end;text-shadow:0 0 8px #000}#copia svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+@media(hover:hover){#copia:hover{color:var(--a)}}
+#contacto small{align-self:center;grid-column:1;font:400 12.5px/1 var(--mo);text-shadow:0 0 8px #000}
+@media(max-width:760px){#contacto .tt{font-size:min(14.6vw,11vh);line-height:.94}#contacto .tt span:nth-child(2){margin-left:.55em}#contacto .c{grid-template-columns:1fr auto;gap:2px 10px;bottom:calc(var(--sb) + 8px)}.bt{grid-column:1/-1;width:min(100%,47vh);justify-self:start}.bt.ig{width:min(80%,37vh);margin-top:-6px;justify-self:end}}
 </style>
 <section class="s" id="contacto" data-v="calle" data-dim=".7"><h2 class="tt" data-t aria-label="Hablemos de tu proyecto"><span>Hablemos</span><span>de tu</span><span>proyecto</span></h2>
-  <div class="c"><div class="bt"><canvas aria-hidden="true"></canvas><a href="mailto:andipl2323@gmail.com"><span class="m">Escríbeme<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b id="mail">andipl2323@gmail.com</b></a><button id="copia" aria-label="Copiar el email"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7h10v10H7zM13 7V3H3v10h4"/></svg><span class="m" role="status">Copiar</span></button></div>
-  <div class="bt ig"><canvas aria-hidden="true"></canvas><a href="https://www.instagram.com/rotu_roto/"><span class="m">Instagram<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M6 4h10v10"/></svg></span><b>@rotu_roto</b></a></div><small>© 2026 Rotu Roto</small></div>
+  <div class="c"><a class="bt" href="mailto:andipl2323@gmail.com" aria-label="Escríbeme a andipl2323@gmail.com"><img src="media/bolsa_mail.webp" width="977" height="636" alt="" loading="lazy" decoding="async"><img class="br" src="media/bolsa_mail.webp" alt="" loading="lazy" decoding="async"></a>
+  <a class="bt ig" href="https://www.instagram.com/rotu_roto/" aria-label="Instagram: @rotu_roto"><img src="media/bolsa_ig.webp" width="912" height="586" alt="" loading="lazy" decoding="async"><img class="br" src="media/bolsa_ig.webp" alt="" loading="lazy" decoding="async"></a>
+  <small>© 2026 Rotu Roto</small><button id="copia"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 7h10v10H7zM13 7V3H3v10h4"/></svg><span class="m" role="status">Copiar email</span></button><span id="mail" class="sr">andipl2323@gmail.com</span></div>
 </section>
 </main>
-<script src="shaders.js?v=25"></script>
-<script src="visual.js?v=25"></script>
-<script src="carga.js?v=25"></script>
-<script src="interfaz.js?v=25"></script>
+<script src="shaders.js?v=26"></script>
+<script src="visual.js?v=26"></script>
+<script src="carga.js?v=26"></script>
+<script src="interfaz.js?v=26"></script>
 </body>
 </html>
