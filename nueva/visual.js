@@ -283,19 +283,20 @@ const orden=['calle','vasca','vasca2','paella','webi','calle'];
 // Carga solo el visual que se ve y el siguiente, para no gastar datos de mas
 async function precarga(v){for(const k of[v,orden[orden.indexOf(v)+1]])for(const n of PRE[k]||[]){if(!ok||act!==v)return;await video(n).pr}}
 
-// Carga completa: baja todos los videos (la calle primero, tres a la vez), sube su primer cuadro y dibuja cada visual una vez, para que al deslizar no haya que esperar a nada
+// Orden de descarga: primero la calle, sola, y se entra en cuanto esta; los demas bajan despues de tres en tres, en el orden en que salen al deslizar.
+// De cada uno se deja subido el primer cuadro y dibujado una vez, para que aparezca al momento
 const TODO={hecho:0,total:1,listos:false,peso:0,rec:0};
-const PESO={calle:8.4,calle_v:5.5,cielo:1.2,neon:6.7,negativo:3,plano:.44,playa:3.7,sombra:2.3,grito:.62,barras:4.8,cara:3.5,neon_v:4,negativo_v:1.2,plano_v:.32,playa_v:2.1,sombra_v:1.1,grito_v:.37,barras_v:1.8,cara_v:2.1,paella_v:4.8,webi:4.7,webi_v:2.5};
+const PESO={calle:8.4,calle_v:5.5,cielo:1.2,neon:6.7,negativo:3,plano:.44,playa:3.7,sombra:2.3,grito:.62,barras:4.8,cara:3.5,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
 async function compilado(){if(!paral)return;for(let q=0;q<200&&ok;q++){if(Object.values(crudos).every(c=>gl.getProgramParameter(c.p,paral.COMPLETION_STATUS_KHR)))return;await espera(50)}}
 async function cargaTodo(){const c=navigator.connection,poco=c&&(c.saveData||/2g/.test(c.effectiveType||'')),vs=poco?['calle']:['calle','vasca','vasca2','paella','webi'],L=[...new Set(vs.flatMap(k=>PRE[k]))];L.forEach(nuevoV);TODO.lista=L;TODO.peso=L.reduce((a,n)=>a+(PESO[n]||3),0)*1e6;TODO.total=vs.length;
  for(const[n,e]of[['salida',3],[calleN(),calleN()==='calle_v'?1:2],['copia',1],['loops_luces',2],['loops_brillos',2],['gauss',1],['destello',1],['loops_acabado',3],['paella',1],['webi_luces',1],['webi_brillos',1],['webi_brillo_rojo',1],['webi_optica',5],['webi_acabado',3]])crudo(n,e);
- let i=0;const hilo=async()=>{while(i<L.length&&ok){try{await video(L[i++]).pr}catch(e){}}};const hilos=[hilo(),hilo(),hilo()];
+ let i=0;const hilo=async()=>{while(i<L.length&&ok){try{await video(L[i++]).pr}catch(e){}}};const hilos=[];for(const n of PRE.calle){i++;hilos.push(video(n).pr.catch(()=>{}))}await Promise.all(hilos);hilos.push(hilo(),hilo(),hilo());
  for(const k of vs){for(const n of PRE[k]){while(ok&&!vids[n])await espera(60);try{await vids[n].pr}catch(e){}
    for(let q=0;ok&&q<60&&vids[n].last<0;q++){const o=usa(n,n.startsWith('calle')?1:0);if(o.last<0)await espera(50)}if(vids[n].v&&!n.startsWith('calle'))vids[n].v.pause()}
-  if(!ok)break;await compilado();try{dibuja(k)}catch(e){}TODO.hecho++;await espera(120)}
+  if(!ok)break;await compilado();try{dibuja(k)}catch(e){}TODO.hecho++;await espera(retenida?40:300)}
  await Promise.all(hilos);TODO.listos=true}
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
-function avanceTodo(){if(!TODO.lista)return 0;let b=0;for(const n of TODO.lista){const o=vids[n],p=(PESO[n]||3)*1e6;if(o)b+=o.v?p:Math.min(p,(o.rec||0)/(o.tot||p)*p)}return .85*b/TODO.peso+.15*TODO.hecho/TODO.total}
+function avanceCalle(){let b=0,q=0;for(const n of PRE.calle){const o=vids[n],p=PESO[n];q+=p;if(o)b+=o.v?p:Math.min(p,(o.rec||0)/(o.tot||p*1e6)*p)}return b/q}
 
 const FOTO={calle:'a_calle',vasca:'a_vasca',vasca2:'playa',webi:'a_webi',paella:'a_paella',loops:'neon'},fotos={};
 function foto(n){const k=n==='paella'&&H>W?'paella':n==='calle'&&calleN()==='calle_v'?'a_calle_v':FOTO[n];if(!fotos[k]){const f=fotos[k]={x:null},i=new Image();i.onload=()=>{const x=tex();gl.activeTexture(gl.TEXTURE0);subir(x,i);f.x=x};i.src='media/'+k+'.jpg'}return fotos[k].x}

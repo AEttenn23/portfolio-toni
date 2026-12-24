@@ -98,8 +98,8 @@ if(tactil&&!quieto){if(estM==='granted')pideSensor(false);$('#toca').hidden=fals
  if(B.classList.contains('dentro')){obra.rev=Math.min(1,obra.rev+dt/1.0);if(obra.rev<1&&obra.viva)requestAnimationFrame(carga);else obra.suelta();return}
  if(obra.lista&&obra.pintada)$('#puerta').style.background='none';
  // Avance real: la nube, la musica, los datos del video de la calle y, al final, que el video tenga imagen
- const ya=performance.now()-tE,m=!!cancion,c=vids[PRE.calle[0]],calleOk=(m||ya>6000)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.listos||ya>25000),quiere=lista||ya>35000?1:.04+(m?.04:0)+avanceTodo()*.90;   // con una conexion mala se entra a los 25 s con lo que haya y el resto sigue bajando
- if(nube||obra.lista||ya>5000)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.30:1.1))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;$('#barra').setAttribute('aria-valuenow',pc);
+ const ya=performance.now()-tE,m=!!cancion,c=vids[PRE.calle[0]],calleOk=(m||ya>2500)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.hecho>0||ya>9000),quiere=lista||ya>30000?1:.05+(m?.05:0)+avanceCalle()*.82;   // se entra con la calle lista; el resto baja por detras
+ if(nube||obra.lista||ya>5000)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.48:1.1))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;$('#barra').setAttribute('aria-valuenow',pc);
  while(sueltos<libres.length&&pv>=(sueltos+1)/(libres.length+.5))sueltas.set(nom.c[libres[sueltos++]],0);
  if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);retenida=false;finT=ya}
  // La calle ya esta corriendo cuando se abre: se espera a que el video avance de verdad
