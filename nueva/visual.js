@@ -1,7 +1,7 @@
 'use strict';
 // ---------- Ajustes rapidos (mismos valores que los faders) ----------
 const MUSICA='media/musica.mp3';
-let cancion=null;fetch(MUSICA).then(r=>r.ok?r.blob():null).then(b=>{if(b)cancion=URL.createObjectURL(b.type.startsWith('audio')?b:new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{});   // si se toca antes de que baje, suena directa desde el archivo
+let cancion=null,pideC=false;const bajaCancion=()=>{if(pideC)return;pideC=true;fetch(MUSICA).then(r=>r.ok?r.blob():null).then(b=>{if(b)cancion=URL.createObjectURL(b.type.startsWith('audio')?b:new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{})};   // si se toca antes de que baje, suena directa desde el archivo
 const LOOPS=[['plano',16],['neon',16],['negativo',16],['grito',2],['playa',16],['sombra',16],['barras',16],['cara',16]];  // pads 1 a 8: video y tiempos por vuelta
 const VASCA=[0,1,2],VASCA2=[3,4,5,6,7], CAMBIO=4, REPOSO=.06, BPM_SIN_SONIDO=100;
 const MESA={
@@ -148,10 +148,17 @@ const bote={};function nuevoV(n){if(bote[n])return bote[n];const e=document.crea
 const pon=v=>{if(quieto&&!gesto||v.frenado||v.pide)return;v.pide=true;const p=v.play();if(p)p.then(()=>{v.pide=false},e=>{v.pide=false;if(e.name==='NotAllowedError')v.frenado=true});else v.pide=false};
 // Con el ahorro de bateria el iPhone frena los videos hasta un toque: entonces, y solo entonces, se desbloquean todos con ese toque
 let libresV=false;function desbloquea(){if(libresV||!Object.values(bote).some(e=>e.frenado))return;libresV=true;for(const n in bote){const e=bote[n],o=vids[n];e.frenado=false;e.pide=false;if(e.src){const p=e.play();if(p)p.then(()=>{if(!o||o.uso<cuadro-20)e.pause()},()=>{})}else e.load()}}
+// Para entrar se usa una version ligera de la calle (1 MB); la buena baja despues y la releva sin corte
+const LIGERO={calle:'_l',calle_v:'_l',cielo:'_m'};
+async function mejora(n){const o=vids[n];if(!o||!o.v||n==='cielo'&&chico)return;try{const q=await fetch('media/'+n+'.mp4'+(n==='calle_v'?'?v=6':''));if(!q.ok)return;const b=await q.blob(),a=o.v;delete bote[n];const e=nuevoV(n);bote[n]=a;
+  const fuera=()=>{e.removeAttribute('src');e.load();e.remove()};e.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));e.load();e.play().catch(()=>{});
+  for(let k=0;k<100&&e.readyState<2;k++)await espera(50);if(e.readyState<2||a.frenado)return fuera();
+  e.currentTime=a.currentTime%e.duration;await espera(60);for(let k=0;k<100&&(e.seeking||e.readyState<2);k++)await espera(20);if(e.seeking||a.frenado)return fuera();
+  e.playbackRate=a.playbackRate;o.v=bote[n]=e;o.buena=true;a.pause();a.removeAttribute('src');a.load();a.remove()}catch(x){}}
 function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,last:-1,uso:0};
- o.pr=(async()=>{const url='media/'+n+(chico&&n==='cielo'?'_m':'')+'.mp4'+(n==='calle_v'?'?v=6':''),v=nuevoV(n);let src=url;
+ o.pr=(async()=>{const url='media/'+n+(LIGERO[n]||'')+'.mp4',v=nuevoV(n);let src=url;
   try{const r=await fetch(url);if(r.ok){const l=r.body.getReader(),p=[];o.tot=+r.headers.get('Content-Length')||0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);o.rec=(o.rec||0)+value.length}src=URL.createObjectURL(new Blob(p,{type:'video/mp4'}))}}catch(e){}
-  v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load()});o.v=v})();return o}
+  v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load();if(n.startsWith('calle'))pon(v)});o.v=v})();return o}
 // Usa un video este cuadro: lo mantiene en marcha y enganchado al ritmo (tiempos por vuelta; 0 = velocidad normal)
 function usa(n,tiempos=0){const o=video(n),v=o.v;o.uso=cuadro;if(!v)return o;if(v.paused&&!(retenida&&o.quieta))pon(v);if(v.readyState<2)return o;
  if(retenida&&tiempos!==8&&n.startsWith('calle')){if(!o.quieta){o.quieta=true;v.pause();v.currentTime=.045}}   // mientras se monta la calle, el video espera en su primer cuadro
@@ -286,14 +293,15 @@ async function precarga(v){for(const k of[v,orden[orden.indexOf(v)+1]])for(const
 // Orden de descarga: primero la calle, sola, y se entra en cuanto esta; los demas bajan despues de tres en tres, en el orden en que salen al deslizar.
 // De cada uno se deja subido el primer cuadro y dibujado una vez, para que aparezca al momento
 const TODO={hecho:0,total:1,listos:false,peso:0,rec:0};
-const PESO={calle:8.4,calle_v:5.5,cielo:1.2,neon:6.7,negativo:3,plano:.44,playa:3.7,sombra:2.3,grito:.62,barras:4.8,cara:3.5,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
+const PESO={calle:1.03,calle_v:1.13,cielo:.15,neon:6.7,negativo:3,plano:.44,playa:3.7,sombra:2.3,grito:.62,barras:4.8,cara:3.5,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
 async function compilado(){if(!paral)return;for(let q=0;q<200&&ok;q++){if(Object.values(crudos).every(c=>gl.getProgramParameter(c.p,paral.COMPLETION_STATUS_KHR)))return;await espera(50)}}
 async function cargaTodo(){const c=navigator.connection,poco=c&&(c.saveData||/2g/.test(c.effectiveType||'')),vs=poco?['calle']:['calle','vasca','vasca2','paella','webi'],L=[...new Set(vs.flatMap(k=>PRE[k]))];L.forEach(nuevoV);TODO.lista=L;TODO.peso=L.reduce((a,n)=>a+(PESO[n]||3),0)*1e6;TODO.total=vs.length;
- for(const[n,e]of[['salida',3],[calleN(),calleN()==='calle_v'?1:2],['copia',1],['loops_luces',2],['loops_brillos',2],['gauss',1],['destello',1],['loops_acabado',3],['paella',1],['webi_luces',1],['webi_brillos',1],['webi_brillo_rojo',1],['webi_optica',5],['webi_acabado',3]])crudo(n,e);
- let i=0;const hilo=async()=>{while(i<L.length&&ok){try{await video(L[i++]).pr}catch(e){}}};const hilos=[];for(const n of PRE.calle){i++;hilos.push(video(n).pr.catch(()=>{}))}await Promise.all(hilos);hilos.push(hilo(),hilo(),hilo());
+ for(const[n,e]of[['salida',3],[calleN(),calleN()==='calle_v'?1:2],['copia',1]])crudo(n,e);
+ const resto=()=>{for(const[n,e]of[['loops_luces',2],['loops_brillos',2],['gauss',1],['destello',1],['loops_acabado',3],['paella',1],['webi_luces',1],['webi_brillos',1],['webi_brillo_rojo',1],['webi_optica',5],['webi_acabado',3]])crudo(n,e)};
+ let i=0;const hilo=async()=>{while(i<L.length&&ok){try{await video(L[i++]).pr}catch(e){}}};const hilos=[];for(const n of PRE.calle){i++;hilos.push(video(n).pr.catch(()=>{}))}await Promise.all(hilos);bajaCancion();hilos.push(hilo(),hilo());
  for(const k of vs){for(const n of PRE[k]){while(ok&&!vids[n])await espera(60);try{await vids[n].pr}catch(e){}
    for(let q=0;ok&&q<60&&vids[n].last<0;q++){const o=usa(n,n.startsWith('calle')?1:0);if(o.last<0)await espera(50)}if(vids[n].v&&!n.startsWith('calle'))vids[n].v.pause()}
-  if(!ok)break;await compilado();try{dibuja(k)}catch(e){}TODO.hecho++;await espera(retenida?40:300)}
+  if(!ok)break;await compilado();try{dibuja(k)}catch(e){}TODO.hecho++;if(k==='calle'){for(let q=0;retenida&&q<200;q++)await espera(50);await espera(900);resto();if(!poco)hilos.push((async()=>{for(const n of PRE.calle)await mejora(n)})())}await espera(300)}
  await Promise.all(hilos);TODO.listos=true}
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 function avanceCalle(){let b=0,q=0;for(const n of PRE.calle){const o=vids[n],p=PESO[n];q+=p;if(o)b+=o.v?p:Math.min(p,(o.rec||0)/(o.tot||p*1e6)*p)}return b/q}

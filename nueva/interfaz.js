@@ -82,28 +82,28 @@ function barrasBt(){const T=performance.now()/1000,mov=!quieto,g=suena&&mov?R.bo
 let primera=true;const tE=performance.now();
 function entra(){if(B.classList.contains('dentro'))return;B.classList.add('dentro');document.documentElement.classList.remove('carga');if(!oyendo)pideSensor(false);setTimeout(()=>{$('#puerta').hidden=true},1300);tit.forEach(o=>o.ve&&abreT(o))}
 // Un toque da para todo si va en este orden: primero la musica (el permiso del sensor gasta el toque en Safari), luego el permiso, y los videos solo si estaban frenados.
-// El permiso solo salta durante la carga; despues, solo al pulsar "Mover con el movil"
-const toque=e=>{$('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
+// El permiso salta con el primer toque si es durante la carga o en la portada; despues, solo al pulsar "Mover con el movil"
+let toques=0;const toque=e=>{const eraPrimera=performance.now()-toques<700||!toques;if(!toques)toques=performance.now();$('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
  if(primera&&!suena&&!play&&!(tecla&&(e.key===' '||e.key==='Escape'||e.key==='Tab'))){gesto=true;toca('toque')}else if(suena){primera=false;retoma()}
- if(!tecla){if(!oyendo&&!pedido&&!B.classList.contains('dentro'))pideSensor(estM==='prompt');desbloquea()}};
+ if(!tecla){if(!oyendo&&!pedido&&(!B.classList.contains('dentro')||e.type==='click'&&eraPrimera&&scrollY<innerHeight*.5&&!(e.target.closest&&e.target.closest('a,button'))))pideSensor(estM==='prompt');desbloquea()}};
 for(const n of['touchend','click','keydown'])addEventListener(n,toque,{passive:true});
 $('#play').onclick=()=>{primera=false;suena?calla():toca()};
 
 // ---------- Carga: la calle se monta con particulas (carga.js) y se convierte en el visual ----------
 const nom=tit.find(o=>o.e.closest('#puerta'));retenida=ok&&!quieto;if(!retenida)$('#puerta').classList.add('simple');   // sin WebGL o con movimiento reducido, nombre y numero van en texto normal
-if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false,finT=0,nube=false;via=true;obra.trae().finally(()=>{nube=true});if(ok)cargaTodo();
+if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false,finT=0,nube=false;via=true;obra.trae().finally(()=>{nube=true});if(ok)cargaTodo();else bajaCancion();setTimeout(bajaCancion,4000);
 // Sin permiso de por medio (Android) el sensor va desde el principio. En iPhone hace falta un toque: se pide durante la carga y se espera a la respuesta antes de entrar
 if(tactil&&!quieto){if(estM==='granted')pideSensor(false);$('#toca').hidden=false}
-(function carga(ms){const t=(ms||0)/1000,dt=Math.min(.1,Math.max(0,t-tC));tC=t;
+(function carga(ms){const t=(ms||0)/1000,dt=Math.min(.5,Math.max(0,t-tC));tC=t;
  if(B.classList.contains('dentro')){obra.rev=Math.min(1,obra.rev+dt/1.0);if(obra.rev<1&&obra.viva)requestAnimationFrame(carga);else obra.suelta();return}
  if(obra.lista&&obra.pintada)$('#puerta').style.background='none';
  // Avance real: la nube, la musica, los datos del video de la calle y, al final, que el video tenga imagen
- const ya=performance.now()-tE,m=!!cancion,c=vids[PRE.calle[0]],calleOk=(m||ya>2500)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.hecho>0||ya>9000),quiere=lista||ya>30000?1:.05+(m?.05:0)+avanceCalle()*.82;   // se entra con la calle lista; el resto baja por detras
- if(nube||obra.lista||ya>5000)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.48:1.1))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;$('#barra').setAttribute('aria-valuenow',pc);
+ const ya=performance.now()-tE,c=vids[PRE.calle[0]],calleOk=(!ok||ya>6000||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.hecho>0||ya>6000),quiere=lista||ya>7000?1:.1+avanceCalle()*.82;   // se entra con la calle lista; el resto baja por detras
+ if(nube||obra.lista||ya>2500)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.85:1.6))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;$('#barra').setAttribute('aria-valuenow',pc);
  while(sueltos<libres.length&&pv>=(sueltos+1)/(libres.length+.5))sueltas.set(nom.c[libres[sueltos++]],0);
  if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);retenida=false;finT=ya}
  // La calle ya esta corriendo cuando se abre: se espera a que el video avance de verdad
- if(fin){const v=ok&&c&&c.v,corre=!v||v.currentTime>.12||v.frenado;if((corre||ya-finT>1500)&&(!pidiendo||ya-finT>20000))entra()}
+ if(fin){const v=ok&&c&&c.v,corre=!v||v.currentTime>.12||v.frenado;if((corre||ya-finT>600)&&(!pidiendo||ya-finT>20000))entra()}
  requestAnimationFrame(carga)})();
 
 // ---------- Contacto ----------
