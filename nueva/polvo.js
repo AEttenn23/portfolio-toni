@@ -2,18 +2,21 @@
 // La bolsa (vacia, renderizada aparte) no se mueve: va encima, con sus reflejos.
 const polvo=(()=>{const c=document.querySelector('#contacto .c'),bs=[...document.querySelectorAll('.bt')];let cv2,g,p,u={},capas=[],pide=false,tk=9,sem=1,gA=0,pot=0,hat=0,ptr={x:-9e3,y:-9e3,f:0,m:0},viejo=0;
  const VS=`#version 300 es
-precision highp float;in vec2 a;in vec4 r;in float s;in vec2 pi;uniform vec4 uF;uniform vec2 uA;uniform vec2 uC,uO,uT,uV;uniform float uE,uK,uS,uP,uH,uQ,uEs,uTam;uniform vec4 uD,uB;out vec2 o;out float f,tm;
+precision highp float;in vec2 a;in vec4 r;in float s;in vec2 pi;uniform vec4 uF;uniform float uM;uniform vec2 uA;uniform vec2 uC,uO,uT,uV;uniform float uE,uK,uS,uP,uH,uQ,uEs,uTam;uniform vec4 uD,uB;out vec2 o;out float f,tm;
 float h(float n){return fract(sin(n*12.9898+uS*78.233)*43758.5453);}
 float q1(float n){return fract(sin(n*12.9898)*43758.5453);}
 vec2 aL(vec2 v){v-=uB.xy;float C=cos(uB.z),S=sin(uB.z);return vec2(v.x*C-v.y*S,v.x*S+v.y*C);}
 vec2 deL(vec2 v){float C=cos(uB.z),S=sin(uB.z);return uB.xy+vec2(v.x*C+v.y*S,-v.x*S+v.y*C);}
 void main(){vec2 l0=aL(a),lb=l0,mm=uO*.5;float suel=s;
  // uF: x segundos cayendo (<0 nada), y recomposicion 0..1, z desorden 0..1, w fase del desorden
- if(uF.x>=0.0){float G=1500.0,D=max(pi.y-l0.y,0.0),tt=max(0.0,uF.x-r.z*.16-(1.0-clamp((l0.y+mm.y)/uO.y,0.0,1.0))*.12),y=.5*G*tt*tt,tl=sqrt(2.0*D/G),tb=max(0.0,tt-tl),re=max(0.0,(50.0+130.0*r.y*r.y)*tb-.5*G*tb*tb);
-  vec2 lc=vec2(mix(l0.x,pi.x,smoothstep(0.0,1.0,min(1.0,y/max(D,1.0)))),l0.y+min(y,D)-re);
+ // uM 0: el desorden parte de donde este el polvo; 1: ya desordenado, cae desde ahi al fondo
+ float kk=dot(r,vec4(31.7,11.9,73.3,57.1)),eD=smoothstep(r.w*.45,r.w*.45+.55,uF.z);
+ vec2 tg=(vec2(q1(kk),q1(kk+5.3))*2.0-1.0)*(mm-vec2(36.0,30.0))+vec2(sin(uF.w*(1.0+r.x)+r.y*6.28),cos(uF.w*(1.0+r.z)+r.w*6.28))*20.0;
+ tg+=vec2(34.0*sin(tg.x*.024+tg.y*.017+1.3)+12.0*sin(tg.y*.06),26.0*sin(tg.y*.03-tg.x*.019)+9.0*sin(tg.x*.07));tg=clamp(tg,-mm,mm);
+ if(uF.x>=0.0){vec2 st=uM>.5?tg:l0;float G=1500.0,D=max(pi.y-st.y,0.0),tt=max(0.0,uF.x-r.z*.16-(1.0-clamp((st.y+mm.y)/uO.y,0.0,1.0))*.12),y=.5*G*tt*tt,tl=sqrt(2.0*D/G),tb=max(0.0,tt-tl),re=max(0.0,(50.0+130.0*r.y*r.y)*tb-.5*G*tb*tb);
+  vec2 lc=vec2(mix(st.x,pi.x,smoothstep(0.0,1.0,min(1.0,y/max(D,1.0)))),st.y+min(y,D)-re);
   float e=smoothstep(r.x*.45,r.x*.45+.55,uF.y);lb=mix(lc,l0,e)+vec2(r.y-.5,-r.w)*sin(e*3.1416)*46.0;suel=mix(.55,s,e);}
- if(uF.z>0.0){float kk=dot(r,vec4(31.7,11.9,73.3,57.1)),e=smoothstep(r.w*.45,r.w*.45+.55,uF.z);
-  vec2 tg=(vec2(q1(kk),q1(kk+5.3))*2.0-1.0)*(mm-vec2(36.0,30.0))+vec2(sin(uF.w*(1.0+r.x)+r.y*6.28),cos(uF.w*(1.0+r.z)+r.w*6.28))*20.0;tg+=vec2(34.0*sin(tg.x*.024+tg.y*.017+1.3)+12.0*sin(tg.y*.06),26.0*sin(tg.y*.03-tg.x*.019)+9.0*sin(tg.x*.07));lb=mix(lb,tg,e)+uA*(.1+.5*r.y)*e;suel=mix(suel,.4,e);}
+ if(uM<.5&&uF.z>0.0){lb=mix(lb,tg,eD)+uA*(.1+.5*r.y)*eD;suel=mix(suel,.4,eD);}
  vec2 b0=deL(lb),p=b0;float k=dot(r,vec4(17.3,91.7,43.1,7.9)),an=h(k)*6.2832,n=h(k+3.7),vu=step(.965,r.w);
  float amp=mix(1.3,11.0,suel*suel)*(.25+1.5*n*n)+vu*(9.0+26.0*n);
  vec2 d=vec2(cos(an),sin(an));p+=d*amp*uK*uP;
@@ -29,7 +32,7 @@ precision highp float;in vec2 o;in float f,tm;uniform sampler2D t;uniform vec2 u
 void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*sin(an*5.0+f*5.0))discard;c=texture(t,(o+d*uPx)/uI);c.rgb*=c.a;if(c.a<.02)discard;}`;
  async function carga(){pide=true;cv2=document.createElement('canvas');cv2.id='polvo';cv2.setAttribute('aria-hidden','true');g=cv2.getContext('webgl2',{alpha:true,antialias:false,depth:false});if(!g)return;
   const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x};p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS));['a','r','s','pi'].forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){g=null;return}
-  for(const n of['uC','uO','uT','uE','uK','uS','uP','uH','uQ','uEs','uTam','uD','uB','uI','uPx','uF','uA','uV','t'])u[n]=g.getUniformLocation(p,n);
+  for(const n of['uC','uO','uT','uE','uK','uS','uP','uH','uQ','uEs','uTam','uD','uB','uI','uPx','uF','uA','uM','uV','t'])u[n]=g.getUniformLocation(p,n);
   for(const b of bs){const im=b.querySelector('.po');im.loading='eager';await im.decode().catch(()=>{});const w=im.naturalWidth,h=im.naturalHeight,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,w,h).data;
    const q=document.createElement('canvas');q.width=w>>4;q.height=h>>4;const y=q.getContext('2d',{willReadFrequently:true});y.drawImage(k,0,0,q.width,q.height);const Q=y.getImageData(0,0,q.width,q.height).data,A=[],P=3,W8=q.width,al=(i,j)=>Q[(j*W8+i)*4+3],bo=[...Array(W8)].map((_,i)=>{let a=-1,b=-1;for(let j=0;j<q.height;j++)if(al(i,j)>140){if(a<0)a=j;b=j}return[a*16,b*16+16]});   // contorno de la mancha: los de fuera van sueltos, los que dibujan las letras apenas se mueven
    for(let j=1;j<h;j+=P)for(let i=1+(j%2);i<w;i+=P){const a=D[(j*w+i)*4+3];if(a<10)continue;const[t0,t1]=bo[Math.min(W8-1,i>>4)],de=t0<0?0:Math.min(j-t0,t1-j,Math.min(i,w-i)-40)/24;A.push(i+Math.random()*.8,j+Math.random()*.8,Math.random(),Math.random(),Math.random(),Math.random(),Math.min(1,Math.max(0,1-de)))}
@@ -43,7 +46,7 @@ void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*
  addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.m=1},{passive:true});addEventListener('pointerdown',e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.m=1},{passive:true});for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!=='mouse')ptr.m=0},{passive:true});
  // Al tocar una bolsa el polvo pierde el apoyo y cae al fondo; el enlace se abre justo despues y al rato se recompone
  bs.forEach(b=>b.addEventListener('click',e=>{const o=capas.find(o=>o.b===b);if(!g||!o||!b.classList.contains('vivo')||o.paso){if(o)o.paso=false;return}
-  if(o.tF<0||o.R>0){o.tF=0;o.R=0}if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(o.esp)return;o.esp=setTimeout(()=>{o.esp=0;o.paso=true;b.click();o.paso=false},750)}));
+  if(!modo&&des===0&&(o.tF<0||o.R>0)){o.tF=0;o.R=0}if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();o.abT=2.3;if(o.esp)return;o.esp=setTimeout(()=>{o.esp=0;o.paso=true;b.click();o.paso=false},750)}));
  // Agitar el movil: el polvo se desordena, se queda por ahi y despues vuelve
  let des=0,fase=0,quedo=9,golpe=0,gr=null,gd=null,gn=0,gt=0,ax=0,ay=0;
  // Hacen falta tres idas y vueltas fuertes seguidas; inclinar o un gesto suelto no cuenta. Cuando salta, se deshace del todo
@@ -53,17 +56,33 @@ void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*
  function agita(e){const q=e.accelerationIncludingGravity;if(!q||q.x===null||q.x===undefined)return;um=performance.now();if(!gr)gr=[q.x,q.y,q.z];const d=[q.x-gr[0],q.y-gr[1],q.z-gr[2]];gr=gr.map((v,i)=>v+d[i]*.12);sacude(d)}
  // Reserva: si el movil no manda aceleracion, se saca de lo rapido que gira
  function giro(e){const n=performance.now();if(go&&n-um>1000){const h=Math.max(8,n-go[2])/1000,w=v=>v>180?v-360:v<-180?v+360:v;if(h<.25)sacude([w(e.gamma-go[0])/h/14,w(e.beta-go[1])/h/14,0])}go=[e.gamma,e.beta,n]}
- function mueve(dt){golpe*=Math.exp(-dt*5);if(rompe||golpe>.12){des=Math.min(1,des+dt*3.2);if(des>=1)rompe=0;fase+=dt*golpe*9;quedo=0}else{quedo+=dt;if(quedo>2.4)des=Math.max(0,des-dt/1.5)}ax*=Math.exp(-dt*7);ay*=Math.exp(-dt*7);
-  for(const o of capas){if(o.tF<0)continue;o.tF+=dt;if(des>=1){o.tF=-1;o.R=0;continue}if(o.tF>2.6){o.R+=dt/1.4;if(o.R>=1){o.tF=-1;o.R=0}}}}
+ // Al pulsar se abre el cierre: el labio de atras sube, el de delante baja y se ve la boca. Se dibuja por columnas con la misma imagen de la bolsa
+ function abre(o,dt,d){if(o.ab===undefined){o.ab=0;o.abV=0;o.abT=0}o.abT-=dt;const me=o.abT>0?1:0;o.abV+=((me-o.ab)*(me?420:150)-o.abV*(me?22:24))*dt;o.ab+=o.abV*dt;
+  if(!me&&o.ab<.004&&!o.cx)return;const bo=o.b.querySelector('.bo');
+  if(!me&&o.ab<.004){o.ab=o.abV=0;o.cb.remove();o.cb=o.cx=null;bo.style.visibility='';return}
+  const AR=70;if(!o.cx){o.cb=document.createElement('canvas');o.cb.className='ab';o.cb.style.cssText=`position:absolute;left:0;top:${-AR/o.h*100}%;width:100%;height:${(1+AR/o.h)*100}%;z-index:2;pointer-events:none`;o.b.append(o.cb);o.cx=o.cb.getContext('2d');bo.style.visibility='hidden'}
+  const e=o.b.offsetWidth*d/o.w,w=Math.round(o.w*e),h=Math.round((o.h+AR)*e),x=o.cx;if(o.cb.width!==w||o.cb.height!==h){o.cb.width=w;o.cb.height=h}x.clearRect(0,0,w,h);const P=2,q=Math.max(0,o.ab),ta=Math.tan(o.v[2]),cols=[];
+  for(let i=0;i<w;i+=P){const X=(i+P/2)/e,u=Math.min(1,Math.max(0,(X-14)/(o.w-28))),b=Math.pow(Math.sin(u*Math.PI),.75)*q*62;cols.push([i,X-P/2/e,o.v[1]-o.v[4]/2-15-(X-o.v[0])*ta,b])}
+  const pz=(sx,sy,sh,i,dy,dh)=>{if(sh>0&&dh>0)x.drawImage(bo,sx,sy,P/e,sh,i,(dy+AR)*e,P,dh*e)};
+  for(const[i,X,yS,b]of cols)pz(X,0,yS,i,-b*.72,yS);                                             // labio de atras
+  x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(4,6,12,${.5*Math.min(1,q)})`;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';   // por dentro queda en sombra
+  for(const[i,X,yS,b]of cols){const L=150;pz(X,0,yS,i,b*.62,yS);pz(X,yS,L,i,yS+b*.62,L-b*.62);pz(X,yS+L,o.h-yS-L,i,yS+L,o.h-yS-L)}}   // labio de delante y cuerpo
+ // Agitar: se desordena -> al parar cae todo al fondo -> se recompone enseguida
+ let modo=0;
+ function mueve(dt){golpe*=Math.exp(-dt*5);
+  if(rompe&&modo){if(capas.some(o=>o.tF>.7)){modo=0;des=0;for(const o of capas)o.tF=Math.max(o.tF,1.2)}else rompe=0}
+  if(rompe||golpe>.12){if(!modo)des=Math.min(1,des+dt*3.2);if(des>=1)rompe=0;fase+=dt*golpe*9;quedo=0}else{quedo+=dt;if(!modo&&des>0){if(des<1)des=Math.min(1,des+dt*3.2);else if(quedo>.15){modo=1;for(const o of capas){o.tF=0;o.R=0}}}}ax*=Math.exp(-dt*7);ay*=Math.exp(-dt*7);
+  for(const o of capas){if(o.tF<0)continue;o.tF+=dt;if(!modo&&des>0)continue;if(o.tF>(modo?1.05:2.6)){o.R+=dt/(modo?.95:1.4);if(o.R>=1){o.tF=-1;o.R=0}}}
+  if(modo&&capas.every(o=>o.tF<0)){modo=0;des=0}}
  function pinta(t){if(!g||!capas.length)return;const dt=Math.min(.05,Math.max(.001,t-viejo));viejo=t;mueve(dt);const b=R.bombo;if(b>.85&&gA<=.85){tk=0;sem=Math.random()*50;pot=suena?1:.4}gA=b;tk+=dt;hat+=((suena?R.hihat:0)-hat)*.5;
   const M=26,d=Math.min(2,devicePixelRatio||1),W=c.clientWidth+M*2,H=c.clientHeight+M*2,w=Math.round(W*d),h=Math.round(H*d);if(cv2.width!==w||cv2.height!==h){cv2.width=w;cv2.height=h}
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(p);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.activeTexture(g.TEXTURE0);g.uniform1i(u.t,0);
   const K=(1-Math.exp(-tk*42))*Math.exp(-tk*7.2)*1.5;const rc=c.getBoundingClientRect();
   for(const o of capas){const x=o.b.offsetLeft+M,y=o.b.offsetTop+M,s=o.b.offsetWidth/o.w,px=(ptr.x-rc.left-o.b.offsetLeft)/s,py=(ptr.y-rc.top-o.b.offsetTop)/s,en=ptr.m&&px>0&&py>0&&px<o.w&&py<o.h;o.f=(o.f||0)+((en?1:0)-(o.f||0))*Math.min(1,dt*9);if(en){o.x=px;o.y=py}
-   g.bindTexture(g.TEXTURE_2D,o.tx);g.bindVertexArray(o.va);
+   abre(o,dt/2,d);abre(o,dt/2,d);g.bindTexture(g.TEXTURE_2D,o.tx);g.bindVertexArray(o.va);
    g.uniform2f(u.uC,x,y);g.uniform1f(u.uEs,s);g.uniform2f(u.uO,o.v[3],o.v[4]);g.uniform2f(u.uT,tilt.x,tilt.y);g.uniform1f(u.uE,tk);g.uniform1f(u.uK,K);g.uniform1f(u.uS,sem);g.uniform1f(u.uP,pot);g.uniform1f(u.uH,hat*1.5);g.uniform1f(u.uQ,Math.floor(t*30)%97);const pz=6.4;g.uniform1f(u.uTam,pz*s*d);g.uniform1f(u.uPx,pz);g.uniform4f(u.uD,o.x||-9e3,o.y||-9e3,o.f,0);g.uniform4f(u.uB,o.v[0],o.v[1],o.v[2],0);g.uniform2f(u.uI,o.w,o.h);g.uniform2f(u.uV,W,H);
-   const ne=(1-Math.min(1,des*1.4))*(o.tF<0?1:Math.max(0,1-o.tF*3,o.R*2.5-1.5));if(ne!==o.ne){o.ne=ne;o.b.querySelector('.fo').style.opacity=ne}   // el negro de las letras se va con el polvo
-   g.uniform4f(u.uF,o.tF,o.R,des,fase);g.uniform2f(u.uA,Math.max(-60,Math.min(60,ax)),Math.max(-60,Math.min(60,ay)));
+   const ne=(modo?1:1-Math.min(1,des*1.4))*(o.tF<0?1:Math.max(0,1-o.tF*3,o.R*2.5-1.5));if(ne!==o.ne){o.ne=ne;o.b.querySelector('.fo').style.opacity=ne}   // el negro de las letras se va con el polvo
+   g.uniform4f(u.uF,o.tF,o.R,des,fase);g.uniform1f(u.uM,modo);g.uniform2f(u.uA,Math.max(-60,Math.min(60,ax)),Math.max(-60,Math.min(60,ay)));
    g.drawArrays(g.POINTS,0,o.n)}
   g.bindVertexArray(null)}
  return{agita,giro,info:()=>`agitar: pico ${pico.toFixed(0)} · veces ${veces} · acel ${um>0?'si':'no'}`,carga(){if(!pide&&!quieto)carga()},pinta}})();
