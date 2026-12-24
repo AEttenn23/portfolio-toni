@@ -163,7 +163,7 @@ function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,la
 function usa(n,tiempos=0){const o=video(n),v=o.v;o.uso=cuadro;if(!v)return o;if(v.paused&&!(retenida&&o.quieta))pon(v);if(v.readyState<2)return o;
  if(retenida&&tiempos!==8&&n.startsWith('calle')){if(!o.quieta){o.quieta=true;v.pause();v.currentTime=.045}}   // mientras se monta la calle, el video espera en su primer cuadro
  else 
- if(tiempos){const d=v.duration,quiere=(R.tiempo/tiempos)%1;let e=quiere-v.currentTime/d;e-=Math.round(e);const r=cl(d/(tiempos*60/R.bpm)*(1+cl(e*2.5,-.35,.35)),.25,4);if(Math.abs(v.playbackRate-r)>.02)v.playbackRate=r}
+ if(tiempos){const d=v.duration,quiere=(R.tiempo/tiempos)%1;let e=quiere-v.currentTime/d;e-=Math.round(e);const r=cl(d/(tiempos*60/R.bpm)*(1+cl(e*2.5,-.35,.35)),.25,4);if(Math.abs(v.playbackRate-r)>(chico?.08:.02)&&(!chico||!o.tr||t0-o.tr>1.2)){v.playbackRate=r;o.tr=t0}}   // en el telefono, cambiar la velocidad a cada cuadro da tirones
  if(quieto&&v.currentTime===0&&!v.seeking)v.currentTime=.5;
  const nuevo=v.currentTime>0&&!v.seeking&&v.currentTime!==o.last&&(o.last<0||Math.floor(v.currentTime*24+.01)!==Math.floor(o.last*24+.01));   // los videos van a 24: solo se sube cada fotograma una vez
  if(nuevo){try{gl.activeTexture(gl.TEXTURE0);subir(o.x,v);o.last=v.currentTime}catch(e){cae()}}
@@ -309,8 +309,8 @@ function avanceCalle(){let b=0,q=0;for(const n of PRE.calle){const o=vids[n],p=P
 const FOTO={calle:'a_calle',vasca:'a_vasca',vasca2:'playa',webi:'a_webi',paella:'a_paella',loops:'neon'},fotos={};
 function foto(n){const k=n==='paella'&&H>W?'paella':n==='calle'&&calleN()==='calle_v'?'a_calle_v':FOTO[n];if(!fotos[k]){const f=fotos[k]={x:null},i=new Image();i.onload=()=>{const x=tex();gl.activeTexture(gl.TEXTURE0);subir(x,i);f.x=x};i.src='media/'+k+'.jpg'}return fotos[k].x}
 // Si el telefono no llega a la fluidez, la calle en 3D baja de resolucion sola (864, 648, 486): empieza en 648 y sube a 864 cuando todo ha terminado de bajar y va sobrado
-let escC=chico?.6:1,lento=0,mide_=0,techo=.8;if(!chico){RW=1920;RH=1080}let lentasH=0,cuadrosH=0;   // en ordenador se pinta a 1080p; si el equipo no llega, baja a 720p
-function vigila(dt){if(RW>1280&&!document.hidden&&mixv>=1){cuadrosH++;if(dt>.034)lentasH++;if(cuadrosH>=90){if(lentasH>50){RW=1280;RH=720}lentasH=cuadrosH=0}}if(act!=='calle'||mixv<1||calleN()!=='calle_v'||!vids.calle_v||vids.calle_v.last<0){mide_=lento=0;return}mide_++;if(dt>.026)lento++;if(mide_>=90){if(lento>22&&escC>.45){techo=escC=escC>.6?.6:.45}else if(lento<5&&escC<techo&&TODO.listos)escC=techo;mide_=lento=0}}
+let escC=chico?.6:1,lento=0,mide_=0,techo=.8,caidas=0;if(!chico){RW=1920;RH=1080}let lentasH=0,cuadrosH=0;   // en ordenador se pinta a 1080p; si el equipo no llega, baja a 720p
+function vigila(dt){if(RW>1280&&!document.hidden&&mixv>=1){cuadrosH++;if(dt>.034)lentasH++;if(cuadrosH>=90){if(lentasH>50){RW=1280;RH=720}lentasH=cuadrosH=0}}if(act!=='calle'||mixv<1||calleN()!=='calle_v'||!vids.calle_v||vids.calle_v.last<0){mide_=lento=0;return}mide_++;if(dt>.026)lento++;if(lento>20&&escC>.45){escC=escC>.6?.6:.45;techo=++caidas>1?escC:.6;mide_=lento=0}else if(mide_>=90){if(lento<5&&escC<techo&&TODO.listos)escC=techo;mide_=lento=0}}
 function dibuja(n){if(n==='calle'&&calleN()==='calle_v'){const d=fb('s_calle',Math.round(1080*escC/8)*8,Math.round(1920*escC/8)*8),h=V.calle(d);if(!h&&!d.hecho){const f=foto(n);if(f){pasa('copia',[f],d);d.hecho=true}}if(h&&n===act)efectos(d);d.hecho=h||d.hecho;return d}
  const v=n==='paella'&&H>W?[Math.round(Math.min(W,720)/2)*2,Math.round(Math.min(W,720)*H/W/2)*2]:[RW,RH];const d=fb('s_'+n,v[0],v[1]);const h=V[n](d);if(!h&&!d.hecho){const f=foto(n);if(f){pasa('copia',[f],d);d.hecho=true}}if(h&&n===act)efectos(d);d.hecho=h||d.hecho;return d}
 const FONDO={calle:0,vasca:1,vasca2:1,loops:1,webi:2,paella:2},tilt={x:0,y:0};

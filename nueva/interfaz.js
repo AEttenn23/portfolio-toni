@@ -29,7 +29,7 @@ function pideSensor(boton){if(quieto||sensor||!tactil||pidiendo)return;
  const D=window.DeviceOrientationEvent,mal=()=>{if(boton)ui.aviso('El móvil no ha dado permiso para el sensor. Arrastra con el dedo.')};
  if(D&&D.requestPermission){const mio=pidiendo={};D.requestPermission().then(r=>{pedido=true;r==='granted'?oye():mal()},mal).finally(()=>{if(pidiendo===mio)pidiendo=false;retoma();setTimeout(retoma,600)})}else oye();   // sin nada antes: el iPhone exige que salga directo del toque
  if(boton)setTimeout(()=>{if(oyendo&&!sensor)ui.aviso('El sensor no responde. Arrastra con el dedo.')},2500)}
-function mueveTxt(){mov.textContent='';if(!tactil){mov.innerHTML='Mueve el ratón';return}if(sensor){mov.innerHTML='Mueve el móvil';return}if(estM==='unavailable'||estM==='espera'){mov.innerHTML='Arrastra con el dedo';return}const b=document.createElement('button');b.className='m';b.style.cssText='text-align:right;text-decoration:underline;text-underline-offset:4px;min-height:44px';b.textContent='Mover con el móvil';b.onclick=()=>pideSensor(true);mov.append(b,document.createElement('br'),'o arrastra con el dedo')}
+function mueveTxt(){mov.textContent='';if(!tactil){mov.innerHTML='Mueve el ratón';return}if(sensor){mov.innerHTML='Mueve el móvil';return}if(estM==='unavailable'||estM==='espera'){mov.innerHTML='Arrastra con el dedo';return}const b=document.createElement('button');b.className='m';b.style.cssText='text-align:right;text-decoration:underline;text-underline-offset:4px;min-height:44px';const pide=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission;b.textContent=pide?'Toca para moverla':'Mover con el móvil';if(pide)b.style.cssText+=';font-weight:700;animation:toca 1.1s steps(2,jump-none) infinite';b.onclick=()=>pideSensor(true);mov.append(b,document.createElement('br'),'o arrastra con el dedo')}
 mueveTxt();const cur=$('#cur');
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){meta.x=(e.clientX/innerWidth-.5)*1.7;meta.y=(e.clientY/innerHeight-.5)*1.7;cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;cur.classList.toggle('g',!!e.target.closest('a,button,label,[role=slider]'))}},{passive:true});
 let dedo=null;
@@ -83,9 +83,12 @@ let primera=true;const tE=performance.now();
 function entra(){if(B.classList.contains('dentro'))return;B.classList.add('dentro');document.documentElement.classList.remove('carga');if(!oyendo)pideSensor(false);setTimeout(()=>{$('#puerta').hidden=true},1300);tit.forEach(o=>o.ve&&abreT(o))}
 // Un toque da para todo si va en este orden: primero la musica (el permiso del sensor gasta el toque en Safari), luego el permiso, y los videos solo si estaban frenados.
 // El permiso salta con el primer toque si es durante la carga o en la portada; despues, solo al pulsar "Mover con el movil"
-let toques=0;const toque=e=>{const eraPrimera=performance.now()-toques<700||!toques;if(!toques)toques=performance.now();$('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
+// Ojo: Safari no manda "click" al tocar el fondo, asi que un toque limpio se reconoce por touchend sin haber deslizado; vale cualquiera, no solo el primero
+let ini=null;addEventListener('touchstart',e=>{const q=e.changedTouches[0];ini={x:q.clientX,y:q.clientY}},{passive:true});
+const limpio=e=>{if(e.type==='click')return true;const q=e.changedTouches&&e.changedTouches[0];return!!(q&&ini&&Math.hypot(q.clientX-ini.x,q.clientY-ini.y)<14)};
+const toque=e=>{$('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
  if(primera&&!suena&&!play&&!(tecla&&(e.key===' '||e.key==='Escape'||e.key==='Tab'))){gesto=true;toca('toque')}else if(suena){primera=false;retoma()}
- if(!tecla){if(!oyendo&&!pedido&&(!B.classList.contains('dentro')||e.type==='click'&&eraPrimera&&scrollY<innerHeight*.5&&!(e.target.closest&&e.target.closest('a,button'))))pideSensor(estM==='prompt');desbloquea()}};
+ if(!tecla){if(!oyendo&&!pedido&&(!B.classList.contains('dentro')||limpio(e)&&scrollY<innerHeight*.6&&!(e.target.closest&&e.target.closest('a,button'))))pideSensor(estM==='prompt');desbloquea()}};
 for(const n of['touchend','click','keydown'])addEventListener(n,toque,{passive:true});
 $('#play').onclick=()=>{primera=false;suena?calla():toca()};
 
