@@ -13,7 +13,7 @@ void main(){vec2 l0=aL(a),lb=l0,mm=uO*.5;float suel=s;
   vec2 lc=vec2(mix(l0.x,pi.x,smoothstep(0.0,1.0,min(1.0,y/max(D,1.0)))),l0.y+min(y,D)-re);
   float e=smoothstep(r.x*.45,r.x*.45+.55,uF.y);lb=mix(lc,l0,e)+vec2(r.y-.5,-r.w)*sin(e*3.1416)*46.0;suel=mix(.55,s,e);}
  if(uF.z>0.0){float kk=dot(r,vec4(31.7,11.9,73.3,57.1)),e=smoothstep(r.w*.45,r.w*.45+.55,uF.z);
-  vec2 tg=(vec2(q1(kk),q1(kk+5.3))*2.0-1.0)*(mm-vec2(36.0,30.0))+vec2(sin(uF.w*(1.0+r.x)+r.y*6.28),cos(uF.w*(1.0+r.z)+r.w*6.28))*34.0;lb=mix(lb,tg,e)+uA*(.1+.5*r.y)*e;suel=mix(suel,.4,e);}
+  vec2 tg=(vec2(q1(kk),q1(kk+5.3))*2.0-1.0)*(mm-vec2(36.0,30.0))+vec2(sin(uF.w*(1.0+r.x)+r.y*6.28),cos(uF.w*(1.0+r.z)+r.w*6.28))*20.0;tg+=vec2(34.0*sin(tg.x*.024+tg.y*.017+1.3)+12.0*sin(tg.y*.06),26.0*sin(tg.y*.03-tg.x*.019)+9.0*sin(tg.x*.07));lb=mix(lb,tg,e)+uA*(.1+.5*r.y)*e;suel=mix(suel,.4,e);}
  vec2 b0=deL(lb),p=b0;float k=dot(r,vec4(17.3,91.7,43.1,7.9)),an=h(k)*6.2832,n=h(k+3.7),vu=step(.965,r.w);
  float amp=mix(1.3,11.0,suel*suel)*(.25+1.5*n*n)+vu*(9.0+26.0*n);
  vec2 d=vec2(cos(an),sin(an));p+=d*amp*uK*uP;
@@ -45,9 +45,15 @@ void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*
  bs.forEach(b=>b.addEventListener('click',e=>{const o=capas.find(o=>o.b===b);if(!g||!o||!b.classList.contains('vivo')||o.paso){if(o)o.paso=false;return}
   if(o.tF<0||o.R>0){o.tF=0;o.R=0}if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();if(o.esp)return;o.esp=setTimeout(()=>{o.esp=0;o.paso=true;b.click();o.paso=false},750)}));
  // Agitar el movil: el polvo se desordena, se queda por ahi y despues vuelve
- let des=0,fase=0,quedo=9,golpe=0,gr=null,ax=0,ay=0;
- function agita(e){const q=e.accelerationIncludingGravity;if(!q||q.x===null)return;if(!gr)gr=[q.x,q.y,q.z];const d=[q.x-gr[0],q.y-gr[1],q.z-gr[2]];gr=gr.map((v,i)=>v+d[i]*.12);const f=Math.hypot(...d);if(f>9&&performance.now()/1000-viejo<.3){golpe=Math.min(1,golpe+(f-9)*.035);ax+=(-d[0]*3-ax)*.5;ay+=(d[1]*3-ay)*.5}}
- function mueve(dt){golpe*=Math.exp(-dt*5);if(golpe>.12){des=Math.min(1,des+dt*golpe*5);fase+=dt*golpe*9;quedo=0}else{quedo+=dt;if(quedo>1.7)des=Math.max(0,des-dt/1.5)}ax*=Math.exp(-dt*7);ay*=Math.exp(-dt*7);
+ let des=0,fase=0,quedo=9,golpe=0,gr=null,gd=null,gn=0,gt=0,ax=0,ay=0;
+ // Hacen falta tres idas y vueltas fuertes seguidas; inclinar o un gesto suelto no cuenta. Cuando salta, se deshace del todo
+ let rompe=0,um=-9,go=null,pico=0,veces=0;
+ function sacude(d){const f=Math.hypot(...d),ah=performance.now()/1000;pico=Math.max(pico,f);if(ah-gt>.7)gn=0;if(f<9||performance.now()/1000-viejo>.5)return;
+  if(!gn||d[0]*gd[0]+d[1]*gd[1]+d[2]*gd[2]<0){gn++;gt=ah;gd=d}if(gn<3)return;if(!rompe&&des<.5)veces++;rompe=1;golpe=Math.min(1,golpe+f*.03);ax+=(-d[0]*3-ax)*.5;ay+=(d[1]*3-ay)*.5}
+ function agita(e){const q=e.accelerationIncludingGravity;if(!q||q.x===null||q.x===undefined)return;um=performance.now();if(!gr)gr=[q.x,q.y,q.z];const d=[q.x-gr[0],q.y-gr[1],q.z-gr[2]];gr=gr.map((v,i)=>v+d[i]*.12);sacude(d)}
+ // Reserva: si el movil no manda aceleracion, se saca de lo rapido que gira
+ function giro(e){const n=performance.now();if(go&&n-um>1000){const h=Math.max(8,n-go[2])/1000,w=v=>v>180?v-360:v<-180?v+360:v;if(h<.25)sacude([w(e.gamma-go[0])/h/14,w(e.beta-go[1])/h/14,0])}go=[e.gamma,e.beta,n]}
+ function mueve(dt){golpe*=Math.exp(-dt*5);if(rompe||golpe>.12){des=Math.min(1,des+dt*3.2);if(des>=1)rompe=0;fase+=dt*golpe*9;quedo=0}else{quedo+=dt;if(quedo>2.4)des=Math.max(0,des-dt/1.5)}ax*=Math.exp(-dt*7);ay*=Math.exp(-dt*7);
   for(const o of capas){if(o.tF<0)continue;o.tF+=dt;if(des>=1){o.tF=-1;o.R=0;continue}if(o.tF>2.6){o.R+=dt/1.4;if(o.R>=1){o.tF=-1;o.R=0}}}}
  function pinta(t){if(!g||!capas.length)return;const dt=Math.min(.05,Math.max(.001,t-viejo));viejo=t;mueve(dt);const b=R.bombo;if(b>.85&&gA<=.85){tk=0;sem=Math.random()*50;pot=suena?1:.4}gA=b;tk+=dt;hat+=((suena?R.hihat:0)-hat)*.5;
   const M=26,d=Math.min(2,devicePixelRatio||1),W=c.clientWidth+M*2,H=c.clientHeight+M*2,w=Math.round(W*d),h=Math.round(H*d);if(cv2.width!==w||cv2.height!==h){cv2.width=w;cv2.height=h}
@@ -60,4 +66,4 @@ void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*
    g.uniform4f(u.uF,o.tF,o.R,des,fase);g.uniform2f(u.uA,Math.max(-60,Math.min(60,ax)),Math.max(-60,Math.min(60,ay)));
    g.drawArrays(g.POINTS,0,o.n)}
   g.bindVertexArray(null)}
- return{agita,carga(){if(!pide&&!quieto)carga()},pinta}})();
+ return{agita,giro,info:()=>`agitar: pico ${pico.toFixed(0)} · veces ${veces} · acel ${um>0?'si':'no'}`,carga(){if(!pide&&!quieto)carga()},pinta}})();
