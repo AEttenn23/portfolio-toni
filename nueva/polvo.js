@@ -2,7 +2,7 @@
 // La bolsa (vacia, renderizada aparte) no se mueve: va encima, con sus reflejos.
 const polvo=(()=>{const c=document.querySelector('#contacto .c'),bs=[...document.querySelectorAll('.bt')];let cv2,g,p,u={},capas=[],pide=false,tk=9,sem=1,gA=0,pot=0,hat=0,ptr={x:-9e3,y:-9e3,f:0,m:0},viejo=0;
  const VS=`#version 300 es
-precision highp float;in vec2 a;in vec4 r;in float s;in vec2 pi;uniform vec4 uF;uniform float uM;uniform vec2 uA;uniform vec2 uC,uO,uT,uV;uniform float uE,uK,uS,uP,uH,uQ,uEs,uTam;uniform vec4 uD,uB;out vec2 o;out float f,tm;
+precision highp float;in vec2 a;in vec4 r;in float s;in vec2 pi,ti;uniform vec4 uF;uniform float uM,uL;uniform vec2 uA;uniform vec2 uC,uO,uT,uV;uniform float uE,uK,uS,uP,uH,uQ,uEs,uTam;uniform vec4 uD,uB;out vec2 o;out float f,tm;
 float h(float n){return fract(sin(n*12.9898+uS*78.233)*43758.5453);}
 float q1(float n){return fract(sin(n*12.9898)*43758.5453);}
 vec2 aL(vec2 v){v-=uB.xy;float C=cos(uB.z),S=sin(uB.z);return vec2(v.x*C-v.y*S,v.x*S+v.y*C);}
@@ -11,8 +11,7 @@ void main(){vec2 l0=aL(a),lb=l0,mm=uO*.5;float suel=s;
  // uF: x segundos cayendo (<0 nada), y recomposicion 0..1, z desorden 0..1, w fase del desorden
  // uM 0: el desorden parte de donde este el polvo; 1: ya desordenado, cae desde ahi al fondo
  float kk=dot(r,vec4(31.7,11.9,73.3,57.1)),eD=smoothstep(r.w*.45,r.w*.45+.55,uF.z);
- vec2 tg=(vec2(q1(kk),q1(kk+5.3))*2.0-1.0)*(mm-vec2(36.0,30.0))+vec2(sin(uF.w*(1.0+r.x)+r.y*6.28),cos(uF.w*(1.0+r.z)+r.w*6.28))*20.0;
- tg+=vec2(34.0*sin(tg.x*.024+tg.y*.017+1.3)+12.0*sin(tg.y*.06),26.0*sin(tg.y*.03-tg.x*.019)+9.0*sin(tg.x*.07));tg=clamp(tg,-mm,mm);
+ vec2 tg=ti*vec2(uL<0.0?-1.0:1.0,1.0)+vec2(sin(uF.w*(1.0+r.x)+r.y*6.28),cos(uF.w*(1.0+r.z)+r.w*6.28))*16.0;tg=clamp(tg,-mm,mm);
  if(uF.x>=0.0){vec2 st=uM>.5?tg:l0;float G=1500.0,D=max(pi.y-st.y,0.0),tt=max(0.0,uF.x-r.z*.16-(1.0-clamp((st.y+mm.y)/uO.y,0.0,1.0))*.12),y=.5*G*tt*tt,tl=sqrt(2.0*D/G),tb=max(0.0,tt-tl),re=max(0.0,(50.0+130.0*r.y*r.y)*tb-.5*G*tb*tb);
   vec2 lc=vec2(mix(st.x,pi.x,smoothstep(0.0,1.0,min(1.0,y/max(D,1.0)))),st.y+min(y,D)-re);
   float e=smoothstep(r.x*.45,r.x*.45+.55,uF.y);lb=mix(lc,l0,e)+vec2(r.y-.5,-r.w)*sin(e*3.1416)*46.0;suel=mix(.55,s,e);}
@@ -31,15 +30,18 @@ void main(){vec2 l0=aL(a),lb=l0,mm=uO*.5;float suel=s;
 precision highp float;in vec2 o;in float f,tm;uniform sampler2D t;uniform vec2 uI;uniform float uPx;out vec4 c;
 void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*sin(an*5.0+f*5.0))discard;c=texture(t,(o+d*uPx)/uI);c.rgb*=c.a;if(c.a<.02)discard;}`;
  async function carga(){pide=true;cv2=document.createElement('canvas');cv2.id='polvo';cv2.setAttribute('aria-hidden','true');g=cv2.getContext('webgl2',{alpha:true,antialias:false,depth:false});if(!g)return;
-  const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x};p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS));['a','r','s','pi'].forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){g=null;return}
-  for(const n of['uC','uO','uT','uE','uK','uS','uP','uH','uQ','uEs','uTam','uD','uB','uI','uPx','uF','uA','uM','uV','t'])u[n]=g.getUniformLocation(p,n);
+  const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x};p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS));['a','r','s','pi','ti'].forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){g=null;return}
+  for(const n of['uC','uO','uT','uE','uK','uS','uP','uH','uQ','uEs','uTam','uD','uB','uI','uPx','uF','uA','uM','uL','uV','t'])u[n]=g.getUniformLocation(p,n);
   for(const b of bs){const im=b.querySelector('.po');im.loading='eager';await im.decode().catch(()=>{});const w=im.naturalWidth,h=im.naturalHeight,k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,w,h).data;
    const q=document.createElement('canvas');q.width=w>>4;q.height=h>>4;const y=q.getContext('2d',{willReadFrequently:true});y.drawImage(k,0,0,q.width,q.height);const Q=y.getImageData(0,0,q.width,q.height).data,A=[],P=3,W8=q.width,al=(i,j)=>Q[(j*W8+i)*4+3],bo=[...Array(W8)].map((_,i)=>{let a=-1,b=-1;for(let j=0;j<q.height;j++)if(al(i,j)>140){if(a<0)a=j;b=j}return[a*16,b*16+16]});   // contorno de la mancha: los de fuera van sueltos, los que dibujan las letras apenas se mueven
    for(let j=1;j<h;j+=P)for(let i=1+(j%2);i<w;i+=P){const a=D[(j*w+i)*4+3];if(a<10)continue;const[t0,t1]=bo[Math.min(W8-1,i>>4)],de=t0<0?0:Math.min(j-t0,t1-j,Math.min(i,w-i)-40)/24;A.push(i+Math.random()*.8,j+Math.random()*.8,Math.random(),Math.random(),Math.random(),Math.random(),Math.min(1,Math.max(0,1-de)))}
-   const v=b.dataset.caja.split(',').map(Number),N=A.length/7,B2=new Float32Array(N*9),Cs=Math.cos(v[2]),Sn=Math.sin(v[2]),an=8,nb=Math.ceil(v[3]/an),cu=Array.from({length:nb},()=>[]);   // monton: donde acaba cada grano al caer
-   for(let i=0;i<N;i++){for(let q=0;q<7;q++)B2[i*9+q]=A[i*7+q];const X=A[i*7]-v[0],Y=A[i*7+1]-v[1],lx=X*Cs-Y*Sn,ly=X*Sn+Y*Cs,des=(Math.random()+Math.random()-1)*46,px=Math.max(-v[3]/2+4,Math.min(v[3]/2-4,lx+des));B2[i*9+7]=px;cu[Math.min(nb-1,Math.floor((px+v[3]/2)/an))].push([ly,i])}
-   cu.forEach((l,q)=>{l.sort((a,b)=>b[0]-a[0]);let al=0,n=0;for(let z=-3;z<=3;z++)if(cu[q+z]){al+=cu[q+z].length;n++}al=al/n*9/an*.62;l.forEach(([,i],z)=>B2[i*9+8]=v[4]/2-2-(z+Math.random())/l.length*al)});
-   const va=g.createVertexArray();g.bindVertexArray(va);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,B2,g.STATIC_DRAW);[[0,2,0],[1,4,8],[2,1,24],[3,2,28]].forEach(([l,n,o])=>{g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,36,o)});g.bindVertexArray(null);
+   const v=b.dataset.caja.split(',').map(Number),N=A.length/7,B2=new Float32Array(N*11),Cs=Math.cos(v[2]),Sn=Math.sin(v[2]),an=8,nb=Math.ceil(v[3]/an),cu=Array.from({length:nb},()=>[]);   // monton: donde acaba cada grano al caer
+   for(let i=0;i<N;i++){for(let q=0;q<7;q++)B2[i*11+q]=A[i*7+q];const X=A[i*7]-v[0],Y=A[i*7+1]-v[1],lx=X*Cs-Y*Sn,ly=X*Sn+Y*Cs,des=(Math.random()+Math.random()-1)*46,px=Math.max(-v[3]/2+4,Math.min(v[3]/2-4,lx+des));B2[i*11+7]=px;cu[Math.min(nb-1,Math.floor((px+v[3]/2)/an))].push([ly,i])}
+   cu.forEach((l,q)=>{l.sort((a,b)=>b[0]-a[0]);let al=0,n=0;for(let z=-3;z<=3;z++)if(cu[q+z]){al+=cu[q+z].length;n++}al=al/n*9/an*.62;l.forEach(([,i],z)=>B2[i*11+8]=v[4]/2-2-(z+Math.random())/l.length*al)});
+   {const G=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random()),Hx=v[3]/2-6,Hy=v[4]/2-6,mo=[];let to=0;   // desorden: montones de varios tamanos, regueros entre ellos y polvo suelto
+    const nm=Math.round(v[3]/62);for(let q=0;q<nm;q++){const pe=.25+Math.random()**2*1.6,an=Math.random()*3.14;to+=pe;mo.push([(q+.15+Math.random()*.7)/nm*2*Hx-Hx,(Math.random()*1.5-.62)*Hy*.95,18+34*Math.sqrt(pe),.35+Math.random()*.5,Math.cos(an),Math.sin(an),to])}
+    for(let i=0;i<N;i++){let X,Y,z=0;const k=Math.random();do{if(k<.36){X=(Math.random()*2-1)*Hx;Y=(Math.random()*2-1)*Hy}else{const w=Math.random()*to,q=Math.max(0,mo.findIndex(m=>m[6]>=w)),m=mo[q];if(k<.5&&q<nm-1){const n=mo[q+1],f=Math.random();X=m[0]+(n[0]-m[0])*f+G()*9;Y=m[1]+(n[1]-m[1])*f+Math.sin(f*3.14)*22+G()*7}else{const a=G()*m[2],b=G()*m[2]*m[3];X=m[0]+a*m[4]-b*m[5];Y=m[1]+a*m[5]+b*m[4]}}}while((Math.abs(X)>Hx||Math.abs(Y)>Hy)&&z++<12);B2[i*11+9]=Math.max(-Hx,Math.min(Hx,X));B2[i*11+10]=Math.max(-Hy,Math.min(Hy,Y))}}
+   const va=g.createVertexArray();g.bindVertexArray(va);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,B2,g.STATIC_DRAW);[[0,2,0],[1,4,8],[2,1,24],[3,2,28],[4,2,36]].forEach(([l,n,o])=>{g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,44,o)});g.bindVertexArray(null);
    const tx=g.createTexture();g.bindTexture(g.TEXTURE_2D,tx);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);for(const[a,v]of[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR]])g.texParameteri(g.TEXTURE_2D,a,v);
    capas.push({b,va,tx,n:N,w,h,v,tF:-1,R:0})}
   c.prepend(cv2);cv2.addEventListener('webglcontextlost',e=>{e.preventDefault();g=null;cv2.remove();bs.forEach(b=>b.classList.remove('vivo'))});pinta(performance.now()/1000);bs.forEach(b=>b.classList.add('vivo'))}
@@ -68,10 +70,10 @@ void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*
   x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(4,6,12,${.5*Math.min(1,q)})`;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over';   // por dentro queda en sombra
   for(const[i,X,yS,b]of cols){const L=150;pz(X,0,yS,i,b*.62,yS);pz(X,yS,L,i,yS+b*.62,L-b*.62);pz(X,yS+L,o.h-yS-L,i,yS+L,o.h-yS-L)}}   // labio de delante y cuerpo
  // Agitar: se desordena -> al parar cae todo al fondo -> se recompone enseguida
- let modo=0;
+ let modo=0,lado=1;
  function mueve(dt){golpe*=Math.exp(-dt*5);
   if(rompe&&modo){if(capas.some(o=>o.tF>.7)){modo=0;des=0;for(const o of capas)o.tF=Math.max(o.tF,1.2)}else rompe=0}
-  if(rompe||golpe>.12){if(!modo)des=Math.min(1,des+dt*3.2);if(des>=1)rompe=0;fase+=dt*golpe*9;quedo=0}else{quedo+=dt;if(!modo&&des>0){if(des<1)des=Math.min(1,des+dt*3.2);else if(quedo>.15){modo=1;for(const o of capas){o.tF=0;o.R=0}}}}ax*=Math.exp(-dt*7);ay*=Math.exp(-dt*7);
+  if(rompe||golpe>.12){if(!modo){if(des===0)lado=-lado;des=Math.min(1,des+dt*4)}if(des>=1)rompe=0;fase+=dt*golpe*9;quedo=0}else{quedo+=dt;if(!modo&&des>0){if(des<1)des=Math.min(1,des+dt*3.2);else if(quedo>.3){modo=1;for(const o of capas){o.tF=0;o.R=0}}}}ax*=Math.exp(-dt*7);ay*=Math.exp(-dt*7);
   for(const o of capas){if(o.tF<0)continue;o.tF+=dt;if(!modo&&des>0)continue;if(o.tF>(modo?1.05:2.6)){o.R+=dt/(modo?.95:1.4);if(o.R>=1){o.tF=-1;o.R=0}}}
   if(modo&&capas.every(o=>o.tF<0)){modo=0;des=0}}
  function pinta(t){if(!g||!capas.length)return;const dt=Math.min(.05,Math.max(.001,t-viejo));viejo=t;mueve(dt);const b=R.bombo;if(b>.85&&gA<=.85){tk=0;sem=Math.random()*50;pot=suena?1:.4}gA=b;tk+=dt;hat+=((suena?R.hihat:0)-hat)*.5;
@@ -82,7 +84,7 @@ void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*
    abre(o,dt/2,d);abre(o,dt/2,d);g.bindTexture(g.TEXTURE_2D,o.tx);g.bindVertexArray(o.va);
    g.uniform2f(u.uC,x,y);g.uniform1f(u.uEs,s);g.uniform2f(u.uO,o.v[3],o.v[4]);g.uniform2f(u.uT,tilt.x,tilt.y);g.uniform1f(u.uE,tk);g.uniform1f(u.uK,K);g.uniform1f(u.uS,sem);g.uniform1f(u.uP,pot);g.uniform1f(u.uH,hat*1.5);g.uniform1f(u.uQ,Math.floor(t*30)%97);const pz=6.4;g.uniform1f(u.uTam,pz*s*d);g.uniform1f(u.uPx,pz);g.uniform4f(u.uD,o.x||-9e3,o.y||-9e3,o.f,0);g.uniform4f(u.uB,o.v[0],o.v[1],o.v[2],0);g.uniform2f(u.uI,o.w,o.h);g.uniform2f(u.uV,W,H);
    const ne=(modo?1:1-Math.min(1,des*1.4))*(o.tF<0?1:Math.max(0,1-o.tF*3,o.R*2.5-1.5));if(ne!==o.ne){o.ne=ne;o.b.querySelector('.fo').style.opacity=ne}   // el negro de las letras se va con el polvo
-   g.uniform4f(u.uF,o.tF,o.R,des,fase);g.uniform1f(u.uM,modo);g.uniform2f(u.uA,Math.max(-60,Math.min(60,ax)),Math.max(-60,Math.min(60,ay)));
+   g.uniform4f(u.uF,o.tF,o.R,des,fase);g.uniform1f(u.uM,modo);g.uniform1f(u.uL,lado);g.uniform2f(u.uA,Math.max(-60,Math.min(60,ax)),Math.max(-60,Math.min(60,ay)));
    g.drawArrays(g.POINTS,0,o.n)}
   g.bindVertexArray(null)}
  return{agita,giro,info:()=>`agitar: pico ${pico.toFixed(0)} · veces ${veces} · acel ${um>0?'si':'no'}`,carga(){if(!pide&&!quieto)carga()},pinta}})();
