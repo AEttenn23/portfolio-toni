@@ -27,7 +27,7 @@ let oyendo=false,pedido=false,pidiendo=false;function oye(){if(!oyendo){oyendo=t
 function pideSensor(boton){if(quieto||sensor||!tactil||pidiendo)return;
  if(estM!=='granted'){if(boton&&permisos)(pedido=true,permisos.request(['motion'])).then(()=>{},()=>{});return}   // al aceptar, la pagina se recarga
  const D=window.DeviceOrientationEvent,mal=()=>{if(boton)ui.aviso('El móvil no ha dado permiso para el sensor. Arrastra con el dedo.')};
- if(D&&D.requestPermission){const mio=pidiendo={};D.requestPermission().then(r=>{pedido=true;r==='granted'?oye():mal()},mal).finally(()=>{if(pidiendo===mio)pidiendo=false})}else oye();   // sin nada antes: el iPhone exige que salga directo del toque
+ if(D&&D.requestPermission){const mio=pidiendo={};D.requestPermission().then(r=>{pedido=true;r==='granted'?oye():mal()},mal).finally(()=>{if(pidiendo===mio)pidiendo=false;retoma();setTimeout(retoma,600)})}else oye();   // sin nada antes: el iPhone exige que salga directo del toque
  if(boton)setTimeout(()=>{if(oyendo&&!sensor)ui.aviso('El sensor no responde. Arrastra con el dedo.')},2500)}
 function mueveTxt(){mov.textContent='';if(!tactil){mov.innerHTML='Mueve el ratón';return}if(sensor){mov.innerHTML='Mueve el móvil';return}if(estM==='unavailable'||estM==='espera'){mov.innerHTML='Arrastra con el dedo';return}const b=document.createElement('button');b.className='m';b.style.cssText='text-align:right;text-decoration:underline;text-underline-offset:4px;min-height:44px';b.textContent='Mover con el móvil';b.onclick=()=>pideSensor(true);mov.append(b,document.createElement('br'),'o arrastra con el dedo')}
 mueveTxt();const cur=$('#cur');
@@ -81,7 +81,11 @@ function barrasBt(){const T=performance.now()/1000,mov=!quieto,g=suena&&mov?R.bo
 // Se entra solo. El sonido y el sensor los libera el navegador con el primer toque, sea donde sea
 let primera=true;const tE=performance.now();
 function entra(){if(B.classList.contains('dentro'))return;B.classList.add('dentro');document.documentElement.classList.remove('carga');if(!oyendo)pideSensor(false);setTimeout(()=>{$('#puerta').hidden=true},1300);tit.forEach(o=>o.ve&&abreT(o))}
-const toque=e=>{$('#toca').hidden=true;if(e.type!=='keydown'){desbloquea();if(!oyendo&&!pedido)pideSensor(estM==='prompt')}if(!primera)return;if(suena){primera=false;return}if(e.target.closest&&e.target.closest('#play'))return;if(e.type==='keydown'&&(e.key===' '||e.key==='Escape'||e.key==='Tab'))return;gesto=true;toca(true)};
+// Un toque da para todo si va en este orden: primero la musica (el permiso del sensor gasta el toque en Safari), luego el permiso, y los videos solo si estaban frenados.
+// El permiso solo salta durante la carga; despues, solo al pulsar "Mover con el movil"
+const toque=e=>{$('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
+ if(primera&&!suena&&!play&&!(tecla&&(e.key===' '||e.key==='Escape'||e.key==='Tab'))){gesto=true;toca('toque')}else if(suena){primera=false;retoma()}
+ if(!tecla){if(!oyendo&&!pedido&&!B.classList.contains('dentro'))pideSensor(estM==='prompt');desbloquea()}};
 for(const n of['touchend','click','keydown'])addEventListener(n,toque,{passive:true});
 $('#play').onclick=()=>{primera=false;suena?calla():toca()};
 
@@ -94,7 +98,7 @@ if(tactil&&!quieto){if(estM==='granted')pideSensor(false);$('#toca').hidden=fals
  if(B.classList.contains('dentro')){obra.rev=Math.min(1,obra.rev+dt/1.0);if(obra.rev<1&&obra.viva)requestAnimationFrame(carga);else obra.suelta();return}
  if(obra.lista&&obra.pintada)$('#puerta').style.background='none';
  // Avance real: la nube, la musica, los datos del video de la calle y, al final, que el video tenga imagen
- const ya=performance.now()-tE,m=!!window.MUSICA_B64,c=vids[PRE.calle[0]],calleOk=(m||ya>6000)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.listos||ya>25000),quiere=lista||ya>35000?1:.04+(m?.04:0)+avanceTodo()*.90;   // con una conexion mala se entra a los 25 s con lo que haya y el resto sigue bajando
+ const ya=performance.now()-tE,m=!!cancion,c=vids[PRE.calle[0]],calleOk=(m||ya>6000)&&(!ok||PRE.calle.every(n=>vids[n]&&vids[n].last>=0)),lista=calleOk&&(!ok||TODO.listos||ya>25000),quiere=lista||ya>35000?1:.04+(m?.04:0)+avanceTodo()*.90;   // con una conexion mala se entra a los 25 s con lo que haya y el resto sigue bajando
  if(nube||obra.lista||ya>5000)pv=Math.min(1,Math.max(pv,Math.min(quiere,pv+dt*(obra.lista?.30:1.1))));obra.P=pv;const pc=Math.round(pv*100),e=$('#pct');e.textContent=pc;$('#barra').setAttribute('aria-valuenow',pc);
  while(sueltos<libres.length&&pv>=(sueltos+1)/(libres.length+.5))sueltas.set(nom.c[libres[sueltos++]],0);
  if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);retenida=false;finT=ya}

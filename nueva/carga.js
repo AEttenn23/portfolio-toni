@@ -112,7 +112,7 @@ void main(){vec2 uv=vUV.st,R=uTDOutputInfo.res.zw;float t=floor(uS.z*24.0),ln=fl
   // punto de fuga en pantalla, para la luz
   const fy=vert?.46+(.5-.0872*14.97/36-.46)*1.1:.4836-.0875*.756*1.7778*1.03,lx=.5-cam[3]*(vert?.8:.7)*vx,ly=.5+(fy-.5)*vy;o.fuga=ly;
   // unas 500 lineas de alto en horizontal, 760 en vertical: grano de cinta y ligero para el movil
-  const h=Math.round((vert?720:520)/4)*4,w=Math.round(h*s/4)*4,D=fb('obra',w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,D.f);if(!D.rb){if(o.prof)gl.deleteRenderbuffer(o.prof);D.rb=o.prof=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,D.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,D.rb)}
+  const h=Math.round((vert?600:520)/4)*4,w=Math.round(h*s/4)*4,D=fb('obra',w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,D.f);if(!D.rb){if(o.prof)gl.deleteRenderbuffer(o.prof);D.rb=o.prof=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,D.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,D.rb)}
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);
   const pon_=(q)=>{gl.useProgram(q.p);const u=q.u;gl.uniform4fv(u.uCam,cam);gl.uniform4f(u.uVis,vx,vy,s,0);gl.uniform1f(u.P,o.P);gl.uniform1f(u.uV,vert?1:0);gl.uniform1f(u.uZ0,vert?-2.52:-1.5113);gl.uniform1f(u.uGolpe,golpe);return u};
   const cada=(u,f)=>{for(let i=0;i<L.length;i+=3){const e=L[i]-1,x=L[i+2]+av;if(x>13||x<-215)continue;gl.uniform4f(u.uB,x,L[i+1],i%97,0);gl.uniform3fv(u.uTam,TAM[e]);f(e,Math.max(3,-x),x,L[i+1])}};
