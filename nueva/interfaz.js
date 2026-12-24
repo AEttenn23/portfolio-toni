@@ -18,18 +18,21 @@ let golA=0;function letras(){const t=performance.now();for(const[c,f]of sueltas)
 // ---------- Mover la escena: movil, raton o dedo ----------
 const meta={x:0,y:0},prof=[...document.querySelectorAll('[data-p]')].map(e=>({e,p:+e.dataset.p})),mov=$('[data-mover]');let sensor=false,cero=null;
 const tactil=matchMedia('(pointer:coarse)').matches;
-function gira(e){if(e.gamma===null||e.beta===null)return;const a=(screen.orientation&&screen.orientation.angle)||0;let x=e.gamma,y=e.beta;if(a===90){x=e.beta;y=-e.gamma}else if(a===270){x=-e.beta;y=e.gamma}
- if(!cero){cero={x,y};}if(!sensor){sensor=true;mueveTxt()}cero.x+=(x-cero.x)*.0006;cero.y+=(y-cero.y)*.0015;meta.x=cl((x-cero.x)/15,-1,1);meta.y=cl((y-cero.y)/15,-1,1)}
+const D_pide=!!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission);function gira(e){if(e.gamma===null||e.beta===null)return;const a=(screen.orientation&&screen.orientation.angle)||0;let x=e.gamma,y=e.beta;if(a===90){x=e.beta;y=-e.gamma}else if(a===270){x=-e.beta;y=e.gamma}
+ if(!cero){cero={x,y};}if(!sensor){sensor=true;mueveTxt();if(D_pide)ui.aviso('Movimiento activado: inclina el móvil')}cero.x+=(x-cero.x)*.0006;cero.y+=(y-cero.y)*.0015;meta.x=cl((x-cero.x)/15,-1,1);meta.y=cl((y-cero.y)/15,-1,1)}
 // Permiso del sensor. En la web propia lo pide el iPhone; en claude.ai hay que pedirselo antes a la pagina, y en la app de Claude no existe
 let estM=window.claude&&claude.use?'espera':'granted',permisos=null;
 if(estM==='espera')(async()=>{try{permisos=await claude.use('permissions');estM=permisos?await permisos.state('motion'):'unavailable'}catch(e){estM='unavailable'}if(estM==='granted'&&B.classList.contains('dentro')&&!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission))oye();mueveTxt()})();
-let oyendo=false,pedido=false,pidiendo=false;function oye(){if(!oyendo){oyendo=true;addEventListener('deviceorientation',gira)}}
+let oyendo=false,pedido=false,pidiendo=false,espera_=false;function oye(){if(!oyendo){oyendo=true;addEventListener('deviceorientation',gira)}}
 function pideSensor(boton){if(quieto||sensor||!tactil||pidiendo)return;
  if(estM!=='granted'){if(boton&&permisos)(pedido=true,permisos.request(['motion'])).then(()=>{},()=>{});return}   // al aceptar, la pagina se recarga
  const D=window.DeviceOrientationEvent,mal=()=>{if(boton)ui.aviso('El móvil no ha dado permiso para el sensor. Arrastra con el dedo.')};
- if(D&&D.requestPermission){const mio=pidiendo={};D.requestPermission().then(r=>{pedido=true;r==='granted'?oye():mal()},mal).finally(()=>{if(pidiendo===mio)pidiendo=false;retoma();setTimeout(retoma,600)})}else oye();   // sin nada antes: el iPhone exige que salga directo del toque
+ if(D&&D.requestPermission){const mio=pidiendo={};D.requestPermission().then(r=>{pedido=true;r==='granted'?oye():mal();cierraPide()},()=>{mal();if(!boton&&!pedido&&!B.classList.contains('dentro'))abrePide()}).finally(()=>{if(pidiendo===mio)pidiendo=false;retoma();setTimeout(retoma,600)})}else oye();   // sin nada antes: el iPhone exige que salga directo del toque
  if(boton)setTimeout(()=>{if(oyendo&&!sensor)ui.aviso('El sensor no responde. Arrastra con el dedo.')},2500)}
-function mueveTxt(){mov.textContent='';if(!tactil){mov.innerHTML='Mueve el ratón';return}if(sensor){mov.innerHTML='Mueve el móvil';return}if(estM==='unavailable'||estM==='espera'){mov.innerHTML='Arrastra con el dedo';return}const b=document.createElement('button');b.className='m';b.style.cssText='text-align:right;text-decoration:underline;text-underline-offset:4px;min-height:44px';const pide=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission;b.textContent=pide?'Toca para moverla':'Mover con el móvil';if(pide)b.style.cssText+=';font-weight:700;animation:toca 1.1s steps(2,jump-none) infinite';b.onclick=()=>pideSensor(true);mov.append(b,document.createElement('br'),'o arrastra con el dedo')}
+// Como en la web de referencia: si el iPhone necesita permiso, se pide con un boton claro durante la carga y no se entra hasta contestar. Si ya estaba dado, no sale
+const abrePide=()=>{if(espera_||sessionStorageNo())return;espera_=true;$('#pide').hidden=false;$('#toca').hidden=true},cierraPide=()=>{espera_=false;$('#pide').hidden=true};
+function sessionStorageNo(){try{return sessionStorage.getItem('sinMover')}catch(e){return null}}
+function mueveTxt(){mov.textContent='';if(!tactil){mov.innerHTML='Mueve el ratón';return}if(sensor){mov.innerHTML='Mueve el móvil';return}if(estM==='unavailable'||estM==='espera'){mov.innerHTML='Arrastra con el dedo';return}const b=document.createElement('button');b.className='m';b.style.cssText='text-align:right;text-decoration:underline;text-underline-offset:4px;min-height:44px';const pide=window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission;b.textContent=pide?'Activar movimiento':'Mover con el móvil';b.onclick=()=>pideSensor(true);mov.append(b,document.createElement('br'),'o arrastra con el dedo')}
 mueveTxt();const cur=$('#cur');
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){meta.x=(e.clientX/innerWidth-.5)*1.7;meta.y=(e.clientY/innerHeight-.5)*1.7;cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;cur.classList.toggle('g',!!e.target.closest('a,button,label,[role=slider]'))}},{passive:true});
 let dedo=null;
@@ -80,23 +83,25 @@ function barrasBt(){const T=performance.now()/1000,mov=!quieto,g=suena&&mov?R.bo
 // ---------- Entrada y musica ----------
 // Se entra solo. El sonido y el sensor los libera el navegador con el primer toque, sea donde sea
 let primera=true;const tE=performance.now();
-function entra(){if(B.classList.contains('dentro'))return;B.classList.add('dentro');document.documentElement.classList.remove('carga');if(!oyendo)pideSensor(false);setTimeout(()=>{$('#puerta').hidden=true},1300);tit.forEach(o=>o.ve&&abreT(o))}
+function entra(){if(B.classList.contains('dentro'))return;B.classList.add('dentro');document.documentElement.classList.remove('carga');if(!oyendo&&!pedido)pideSensor(false);setTimeout(()=>{$('#puerta').hidden=true},1300);tit.forEach(o=>o.ve&&abreT(o))}
 // Un toque da para todo si va en este orden: primero la musica (el permiso del sensor gasta el toque en Safari), luego el permiso, y los videos solo si estaban frenados.
 // El permiso salta con el primer toque si es durante la carga o en la portada; despues, solo al pulsar "Mover con el movil"
 // Ojo: Safari no manda "click" al tocar el fondo, asi que un toque limpio se reconoce por touchend sin haber deslizado; vale cualquiera, no solo el primero
 let ini=null;addEventListener('touchstart',e=>{const q=e.changedTouches[0];ini={x:q.clientX,y:q.clientY}},{passive:true});
 const limpio=e=>{if(e.type==='click')return true;const q=e.changedTouches&&e.changedTouches[0];return!!(q&&ini&&Math.hypot(q.clientX-ini.x,q.clientY-ini.y)<14)};
-const toque=e=>{$('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
+const toque=e=>{if(e.target.closest&&e.target.closest('#pide'))return;   // esos dos botones van por su cuenta, con click, que es lo que Safari acepta siempre
+ $('#toca').hidden=true;const tecla=e.type==='keydown',play=e.target.closest&&e.target.closest('#play');
  if(primera&&!suena&&!play&&!(tecla&&(e.key===' '||e.key==='Escape'||e.key==='Tab'))){gesto=true;toca('toque')}else if(suena){primera=false;retoma()}
  if(!tecla){if(!oyendo&&!pedido&&(!B.classList.contains('dentro')||limpio(e)&&scrollY<innerHeight*.6&&!(e.target.closest&&e.target.closest('a,button'))))pideSensor(estM==='prompt');desbloquea()}};
 for(const n of['touchend','click','keydown'])addEventListener(n,toque,{passive:true});
+$('#si').onclick=()=>{gesto=true;if(!suena)toca('toque');pideSensor(true);desbloquea()};$('#no').onclick=()=>{gesto=true;pedido=true;try{sessionStorage.setItem('sinMover','1')}catch(e){}if(!suena)toca('toque');desbloquea();cierraPide()};
 $('#play').onclick=()=>{primera=false;suena?calla():toca()};
 
 // ---------- Carga: la calle se monta con particulas (carga.js) y se convierte en el visual ----------
 const nom=tit.find(o=>o.e.closest('#puerta'));retenida=ok&&!quieto;if(!retenida)$('#puerta').classList.add('simple');   // sin WebGL o con movimiento reducido, nombre y numero van en texto normal
 if(!quieto)nom.c.forEach(c=>suelta(c,1e9));const libres=nom.c.map((_,i)=>i).sort(()=>Math.random()-.5);let sueltos=0,pv=0,tC=0,fin=false,finT=0,nube=false;via=true;obra.trae().finally(()=>{nube=true});if(ok)cargaTodo();else bajaCancion();setTimeout(bajaCancion,4000);
 // Sin permiso de por medio (Android) el sensor va desde el principio. En iPhone hace falta un toque: se pide durante la carga y se espera a la respuesta antes de entrar
-if(tactil&&!quieto){if(estM==='granted')pideSensor(false);$('#toca').hidden=false}
+if(tactil&&!quieto){if(estM==='granted')pideSensor(false);$('#toca').hidden=!!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)&&estM==='granted'}
 (function carga(ms){const t=(ms||0)/1000,dt=Math.min(.5,Math.max(0,t-tC));tC=t;
  if(B.classList.contains('dentro')){obra.rev=Math.min(1,obra.rev+dt/1.0);if(obra.rev<1&&obra.viva)requestAnimationFrame(carga);else obra.suelta();return}
  if(obra.lista&&obra.pintada)$('#puerta').style.background='none';
@@ -106,10 +111,17 @@ if(tactil&&!quieto){if(estM==='granted')pideSensor(false);$('#toca').hidden=fals
  while(sueltos<libres.length&&pv>=(sueltos+1)/(libres.length+.5))sueltas.set(nom.c[libres[sueltos++]],0);
  if(pv>=1&&!fin){fin=true;for(const c of nom.c)sueltas.set(c,0);if(!quieto&&!suena)toca(true);retenida=false;finT=ya}
  // La calle ya esta corriendo cuando se abre: se espera a que el video avance de verdad
- if(fin){const v=ok&&c&&c.v,corre=!v||v.currentTime>.12||v.frenado;if((corre||ya-finT>600)&&(!pidiendo||ya-finT>20000))entra()}
+ if(fin){const v=ok&&c&&c.v,corre=!v||v.currentTime>.12||v.frenado;if((corre||ya-finT>600)&&!espera_&&(!pidiendo||ya-finT>20000))entra()}
  requestAnimationFrame(carga)})();
 
 // ---------- Contacto ----------
 let copT=0;$('#copia').onclick=async e=>{const b=e.currentTarget,l=b.querySelector('.m');try{await navigator.clipboard.writeText($('#mail').textContent);l.textContent='Copiado'}catch(x){getSelection().selectAllChildren($('#mail'));l.textContent='Selec.'}b.classList.add('ya');clearTimeout(copT);copT=setTimeout(()=>{l.textContent='Copiar';b.classList.remove('ya')},2000)};
 
 ui.visual('calle');requestAnimationFrame(pinta);
+
+// ---------- roturoto.es/nueva/?datos : numeros para saber que le pasa a un movil concreto ----------
+if(/[?&]datos/.test(location.search)){const d=document.createElement('pre');d.style.cssText='position:fixed;z-index:99;left:8px;top:calc(56px + env(safe-area-inset-top,0px));margin:0;padding:8px;background:rgba(0,0,0,.8);color:#7dff9b;font:11px/1.35 monospace;white-space:pre-wrap;max-width:88vw;pointer-events:none';document.body.append(d);
+ let a=performance.now(),l=[],ev=0,sb=0,te=0;addEventListener('deviceorientation',()=>ev++);new MutationObserver(()=>{if(!te&&B.classList.contains('dentro'))te=Math.round(performance.now())}).observe(B,{attributes:true});
+ const z=()=>{const n=performance.now();l.push(n-a);a=n;requestAnimationFrame(z)};requestAnimationFrame(z);
+ setInterval(()=>{if(!l.length)return;const q=l.sort((x,y)=>x-y),o=vids[PRE.calle[0]]||{},w=o.v||{},g=ok&&gl.getExtension('WEBGL_debug_renderer_info');
+  d.textContent=[`cuadros/s ${Math.round(1000*q.length/q.reduce((x,y)=>x+y,0))}  normal ${q[q.length>>1].toFixed(0)} ms  peor ${q[q.length-1].toFixed(0)} ms`,`calidad ${niv} (${escC}) ${fijo?'fija':''}  pantalla ${W}x${H}`,`video ${o.x?o.x.w+'x'+o.x.h:'-'}  ${(o.sub||0)-sb}/s  vel ${(w.playbackRate||0).toFixed(2)}  ${w.frenado?'FRENADO':''}`,`entra ${te} ms  visuales ${TODO.hecho}/${TODO.total}${TODO.listos?' listos':''}`,`sensor ${sensor?'SI':oyendo?'esperando':'no'}  ${ev}/s  sonido ${suena?ac&&ac.state:'no'}`,g?gl.getParameter(g.UNMASKED_RENDERER_WEBGL).slice(0,60):'',navigator.userAgent.replace(/^.*?\(/,'(').slice(0,150)].join('\n');l=[];ev=0;sb=o.sub||0},1000)}
