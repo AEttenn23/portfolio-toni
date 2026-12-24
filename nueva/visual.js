@@ -285,7 +285,7 @@ const secs=[...document.querySelectorAll('.s')],yo=$('#yo');let secc=null,act='c
 function donde(){const vh=innerHeight,y=yo.getBoundingClientRect(),tapa=y.top<=0&&y.bottom>=vh;let s=secs[0],dim=0;
  for(const o of secs){const r=o.getBoundingClientRect();if(r.top<vh*.55)s=o;dim+=cl((Math.min(r.bottom,vh)-Math.max(r.top,0))/vh)*(+o.dataset.dim||0)}
  secc=s;const v=s.dataset.v;if(v!==act&&mixv>=1){ant=act;act=v;precarga(v);mixv=quieto?1:0;ui.visual(v);seed=Math.random()*99;brk=quieto?0:.10}
- return{dim:Math.min(1,dim),txt:cl(1-scrollY/(vh*.55)),ver:!tapa,cab:y.top<70&&y.bottom>50}}
+ return{dim:Math.min(1,dim),txt:cl(1-scrollY/(vh*.55)),ver:!tapa&&!(typeof bano!=='undefined'&&bano.tapa()),cab:y.top<70&&y.bottom>50}}
 
 // ---------- Bucle ----------
 let t0=0;const PRE={get calle(){return calleN()==='calle_v'?['calle_v']:[calleN(),'cielo']},get vasca(){return['neon','negativo','plano'].map(loop_)},get vasca2(){return['playa','sombra','grito','barras','cara'].map(loop_)},paella:['paella_v'],get webi(){return[ver_('webi')]},loops:LOOPS.map(l=>l[0])};
