@@ -81,8 +81,8 @@ void main(){vec2 d=gl_PointCoord-.5;float an=atan(d.y,d.x);if(length(d)>.45+.05*
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(p);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.activeTexture(g.TEXTURE0);g.uniform1i(u.t,0);
   const K=(1-Math.exp(-tk*42))*Math.exp(-tk*7.2)*1.5;const rc=c.getBoundingClientRect(),kc=rc.width/c.clientWidth||1;
   for(const o of capas){const x=o.b.offsetLeft+M,y=o.b.offsetTop+M,s=o.b.offsetWidth/o.w,oi=o.b===bs[0]?0:1,q0=quieto?0:1,
-    // flotan: suben, bajan y giran despacio, el bombo hace ola y se van hacia donde inclinas
-    gr=(oi?6:-7)+q0*(Math.sin(t*.55+oi*2.1)*2.1+Math.sin(t*.93+oi)*.8+K*(oi?1.1:-1.1)+tilt.x*(oi?2.6:1.8)),fx=q0*(Math.sin(t*.41+oi*3)*5+tilt.x*13),fy=q0*(Math.sin(t*.68+oi*1.7)*6-tilt.y*10-K*3),ca=Math.cos(gr*Math.PI/180),sa=Math.sin(gr*Math.PI/180),
+    // apoyadas en el suelo: giradas, y apenas se mueven al inclinar
+    gr=(oi?4:-3)+q0*K*(oi?.25:-.25),fx=q0*tilt.x*3,fy=-q0*tilt.y*3,ca=Math.cos(gr*Math.PI/180),sa=Math.sin(gr*Math.PI/180),
     mx=o.b.offsetWidth/2,my=o.b.offsetHeight/2,qx=(ptr.x-rc.left)/kc-o.b.offsetLeft-mx-fx,qy=(ptr.y-rc.top)/kc-o.b.offsetTop-my-fy,px=(qx*ca+qy*sa+mx)/s,py=(-qx*sa+qy*ca+my)/s,en=ptr.m&&px>0&&py>0&&px<o.w&&py<o.h;o.f=(o.f||0)+((en?1:0)-(o.f||0))*Math.min(1,dt*9);if(en){o.x=px;o.y=py}
    o.b.style.transform=`translate(${fx.toFixed(2)}px,${fy.toFixed(2)}px) rotate(${gr.toFixed(3)}deg)`;abre(o,dt/2,d);abre(o,dt/2,d);g.bindTexture(g.TEXTURE_2D,o.tx);g.bindVertexArray(o.va);
    g.uniform2f(u.uC,x,y);g.uniform4f(u.uG,ca,sa,x+mx,y+my);g.uniform2f(u.uX,fx,fy);g.uniform1f(u.uEs,s);g.uniform2f(u.uO,o.v[3],o.v[4]);g.uniform2f(u.uT,tilt.x,tilt.y);g.uniform1f(u.uE,tk);g.uniform1f(u.uK,K);g.uniform1f(u.uS,sem);g.uniform1f(u.uP,pot);g.uniform1f(u.uH,hat*1.5);g.uniform1f(u.uQ,Math.floor(t*30)%97);const pz=6.4;g.uniform1f(u.uTam,pz*s*d);g.uniform1f(u.uPx,pz);g.uniform4f(u.uD,o.x||-9e3,o.y||-9e3,o.f,0);g.uniform4f(u.uB,o.v[0],o.v[1],o.v[2],0);g.uniform2f(u.uI,o.w,o.h);g.uniform2f(u.uV,W,H);
