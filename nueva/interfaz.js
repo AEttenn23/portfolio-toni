@@ -23,7 +23,7 @@ const D_pide=!!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPer
 // Permiso del sensor. En la web propia lo pide el iPhone; en claude.ai hay que pedirselo antes a la pagina, y en la app de Claude no existe
 let estM=window.claude&&claude.use?'espera':'granted',permisos=null;
 if(estM==='espera')(async()=>{try{permisos=await claude.use('permissions');estM=permisos?await permisos.state('motion'):'unavailable'}catch(e){estM='unavailable'}if(estM==='granted'&&B.classList.contains('dentro')&&!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission))oye();mueveTxt()})();
-let oyendo=false,pedido=false,pidiendo=false,espera_=false;function oye(){if(!oyendo){oyendo=true;addEventListener('deviceorientation',gira)}}
+let oyendo=false,pedido=false,pidiendo=false,espera_=false;function oye(){if(!oyendo){oyendo=true;addEventListener('deviceorientation',gira);addEventListener('devicemotion',e=>polvo.agita(e))}}
 function pideSensor(boton){if(quieto||sensor||!tactil||pidiendo)return;
  if(estM!=='granted'){if(boton&&permisos)(pedido=true,permisos.request(['motion'])).then(()=>{},()=>{});return}   // al aceptar, la pagina se recarga
  const D=window.DeviceOrientationEvent,mal=()=>{if(boton)ui.aviso('El móvil no ha dado permiso para el sensor. Arrastra con el dedo.')};
