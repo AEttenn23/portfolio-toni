@@ -59,12 +59,20 @@ const ui={
 function espectro(){if(suena&&aEsp){espD=espD||new Uint8Array(aEsp.frequencyBinCount);aEsp.getByteFrequencyData(espD)}   // cinco barras en el boton de sonido
  ex.clearRect(0,0,36,24);ex.fillStyle='#f1f7fb';[60,180,700,2600,8500].forEach((f,i)=>{const x=suena&&espD?Math.max(0,(espD[Math.round(f/(ac.sampleRate/2)*espD.length)]/255-.38+i*.03)/.5):0;ex.fillRect(i*8,24-Math.max(3,Math.min(24,x*24)),4,24)});}
 // Contacto: las bolsas no se mueven, se mueve el polvo de dentro (polvo.js). Se prepara cuando falta poco para llegar
-new IntersectionObserver((l,o)=>{if(l.some(x=>x.isIntersecting)){o.disconnect();bajada.carga();polvo.carga()}},{rootMargin:'120% 0px'}).observe($('#contacto'));
+const prepC=()=>{bajada.carga();polvo.carga()};new IntersectionObserver((l,o)=>{if(l.some(x=>x.isIntersecting)){o.disconnect();prepC()}},{rootMargin:'250% 0px'}).observe($('#contacto'));
+(async()=>{while(!TODO.listos)await espera(500);if(!(navigator.connection&&navigator.connection.saveData))prepC()})();   // y, si no, en cuanto han bajado los visuales
+
+// ---------- Al recargar se vuelve a la seccion en la que se estaba (mientras la pestana siga abierta) ----------
+try{history.scrollRestoration='manual'}catch(e){}
+const sitio=(()=>{let d=null,tS=0,tocado=false;try{d=JSON.parse(sessionStorage.getItem('sitio'))}catch(e){}if(location.hash.length>1)d={id:location.hash.slice(1),f:0};
+ const guarda=()=>{clearTimeout(tS);tS=0;if(!B.classList.contains('dentro'))return;let s=secs[0];for(const o of secs)if(o.getBoundingClientRect().top<=innerHeight*.4)s=o;const r=s.getBoundingClientRect();try{sessionStorage.setItem('sitio',JSON.stringify({id:s.id,f:-r.top/r.height}))}catch(e){}};
+ const ve=()=>{if(!d||tocado)return;const s=document.getElementById(d.id);if(!s)return;const h=document.documentElement;h.style.scrollBehavior='auto';h.style.scrollSnapType='none';const abajo=s.id==='fin'||s===cont&&d.f*s.offsetHeight>(s.offsetHeight-innerHeight)*.5;scrollTo(0,abajo?h.scrollHeight:scrollY+s.getBoundingClientRect().top+d.f*s.offsetHeight);if(abajo)bajada.salta();requestAnimationFrame(()=>{h.style.scrollBehavior='';h.style.scrollSnapType=''})};
+ addEventListener('scroll',()=>{tS=tS||setTimeout(guarda,300)},{passive:true});addEventListener('pagehide',guarda);document.addEventListener('visibilitychange',()=>{if(document.hidden)guarda()});ve();return{ve}})();
 
 // ---------- Entrada y musica ----------
 // Se entra solo. El sonido y el sensor los libera el navegador con el primer toque, sea donde sea
 let primera=true;const tE=performance.now();
-function entra(){if(B.classList.contains('dentro'))return;B.classList.add('dentro');document.documentElement.classList.remove('carga');if(!oyendo&&!pedido)pideSensor(false);setTimeout(()=>{$('#puerta').hidden=true},1300);tit.forEach(o=>o.ve&&abreT(o))}
+function entra(){if(B.classList.contains('dentro'))return;B.classList.add('dentro');document.documentElement.classList.remove('carga');sitio.ve();if(!oyendo&&!pedido)pideSensor(false);setTimeout(()=>{$('#puerta').hidden=true},1300);tit.forEach(o=>o.ve&&abreT(o))}
 // Un toque da para todo si va en este orden: primero la musica (el permiso del sensor gasta el toque en Safari), luego el permiso, y los videos solo si estaban frenados.
 // El permiso salta con el primer toque si es durante la carga o en la portada; despues, solo al pulsar "Mover con el movil"
 // Ojo: Safari no manda "click" al tocar el fondo, asi que un toque limpio se reconoce por touchend sin haber deslizado; vale cualquiera, no solo el primero

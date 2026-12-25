@@ -326,12 +326,14 @@ function dibuja(n){if(n==='calle'&&calleN()==='calle_v'){const d=fb('s_calle',Ma
 const FONDO={calle:0,vasca:1,vasca2:1,loops:1,webi:2,paella:2},tilt={x:0,y:0};
 const fondoN=n=>n==='calle'&&calleN()==='calle_v'?-1:FONDO[n];
 const zoom=n=>H>W&&n!=='calle'&&n!=='paella'?(n==='webi'?1.35:1.12):1;
-let tObra=0;
+let tObra=0,tapado=false,nTap=0;
 function pinta(ms){requestAnimationFrame(pinta);const t=ms/1000,dt=cl(t-t0,.001,.1);t0=t;const s=donde();if(!ok){late(t,dt);ui.cuadro(t,s.cab);return}
  const g=late(t,dt);
  // Mientras carga solo se pinta la cinta, a 30 por segundo: la calle no se ve todavia
  if(retenida&&obra.viva){cuadro++;mide();if(t-tObra>.030){obra.pinta(t,Math.min(.1,t-tObra));tObra=t}if(cuadro%30===0)recoge();return}
- ui.cuadro(t,s.cab);if(!s.ver||!via)return;
+ ui.cuadro(t,s.cab);
+ // Tapado del todo ("Sobre mi" o el bano): los videos de detras se paran, que si no siguen gastando
+ if(!s.ver&&(!tapado||nTap++%20===0))for(const o of Object.values(vids))if(o.v&&!o.v.paused)o.v.pause();tapado=!s.ver;if(!s.ver||!via)return;
  cuadro++;mide();if(!obra.viva)vigila(dt);
  if(g){if(act==='vasca')mV.golpe();if(act==='vasca2')mV2.golpe();if(!quieto&&suena){seed=mixv<1?seed:Math.random()*99;brk=Math.max(brk,act==='calle'&&s.txt>0?.03:0)}}
  for(const n in FX)FX[n]=cl(FX[n]+(on[n]?dt:-dt));
