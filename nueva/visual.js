@@ -145,7 +145,7 @@ const ver_=n=>chico&&innerHeight>innerWidth?n+'_v':n,calleN=()=>ver_('calle');  
 const vids={};let gesto=false,cuadro=0,retenida=false;
 // Sin un toque, el iPhone puede negarse a reproducir hasta los videos mudos. Entonces se deja una foto del visual y al primer toque arrancan todos
 const caja=document.createElement('div');caja.setAttribute('aria-hidden','true');caja.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:1';document.body.append(caja);
-const loop_=n=>chico&&innerWidth/innerHeight<.72?n+'_v':n;   // Vasca en vertical: solo la franja central (576 de 1280), que es lo que se ve
+const loop_=n=>chico&&innerWidth/innerHeight<.72?n+'_v':n;   // Vasca en vertical: solo la franja central (864 de 1920), que es lo que se ve
 const bote={};function nuevoV(n){if(bote[n])return bote[n];const e=document.createElement('video');e.muted=e.defaultMuted=e.loop=e.playsInline=true;for(const a of['muted','playsinline','webkit-playsinline'])e.setAttribute(a,'');e.preload='auto';e.style.cssText='position:absolute;width:2px;height:2px';caja.append(e);bote[n]=e;return e}
 const pon=v=>{if(quieto&&!gesto||v.frenado||v.pide)return;v.pide=true;const p=v.play();if(p)p.then(()=>{v.pide=false},e=>{v.pide=false;if(e.name==='NotAllowedError')v.frenado=true});else v.pide=false};
 // Con el ahorro de bateria el iPhone frena los videos hasta un toque: entonces, y solo entonces, se desbloquean todos con ese toque
@@ -159,7 +159,7 @@ async function mejora(n){const o=vids[n];if(!o||!o.v||n==='cielo'&&chico)return;
   e.currentTime=a.currentTime%e.duration;await espera(60);for(let k=0;k<100&&(e.seeking||e.readyState<2);k++)await espera(20);if(e.seeking||a.frenado)return fuera();
   e.playbackRate=a.playbackRate;o.v=bote[n]=e;o.buena=true;a.pause();a.removeAttribute('src');a.load();a.remove()}catch(x){}}
 function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,last:-1,uso:0};
- o.pr=(async()=>{const url='media/'+n+(LIGERO[n]||'')+'.mp4'+(/_v$/.test(n)?'':'?v=42'),v=nuevoV(n);let src=url;
+ o.pr=(async()=>{const url='media/'+n+(LIGERO[n]||'')+'.mp4'+(n==='calle_v'?'':'?v=42'),v=nuevoV(n);let src=url;
   try{const r=await fetch(url);if(r.ok){const l=r.body.getReader(),p=[];o.tot=+r.headers.get('Content-Length')||0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);o.rec=(o.rec||0)+value.length}src=URL.createObjectURL(new Blob(p,{type:'video/mp4'}))}}catch(e){}
   v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load();if(n.startsWith('calle'))pon(v)});o.v=v})();return o}
 // Usa un video este cuadro: lo mantiene en marcha y enganchado al ritmo (tiempos por vuelta; 0 = velocidad normal)
@@ -296,7 +296,7 @@ async function precarga(v){for(const k of[v,orden[orden.indexOf(v)+1]])for(const
 // Orden de descarga: primero la calle, sola, y se entra en cuanto esta; los demas bajan despues de tres en tres, en el orden en que salen al deslizar.
 // De cada uno se deja subido el primer cuadro y dibujado una vez, para que aparezca al momento
 const TODO={hecho:0,total:1,listos:false,peso:0,rec:0};
-const PESO={calle:LIGERO.calle?1.24:6.96,calle_v:2.3,cielo:LIGERO.cielo?.15:1.2,neon:10.33,negativo:5.28,plano:1.52,playa:6.49,sombra:2.3,grito:1.27,barras:4.8,cara:6.31,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
+const PESO={calle:LIGERO.calle?1.24:6.96,calle_v:2.3,cielo:LIGERO.cielo?.15:1.2,neon:10.33,negativo:5.28,plano:1.52,playa:6.49,sombra:2.3,grito:1.27,barras:4.8,cara:6.31,neon_v:4.82,negativo_v:1.96,plano_v:0.59,playa_v:2.87,sombra_v:.93,grito_v:0.58,barras_v:1.6,cara_v:2.71,paella_v:4.8,webi:4.7,webi_v:2.5};
 async function compilado(){if(!paral)return;for(let q=0;q<200&&ok;q++){if(Object.values(crudos).every(c=>gl.getProgramParameter(c.p,paral.COMPLETION_STATUS_KHR)))return;await espera(50)}}
 async function cargaTodo(){const c=navigator.connection,poco=c&&(c.saveData||/2g/.test(c.effectiveType||'')),vs=poco?['calle']:['calle','vasca','vasca2','paella','webi'],L=[...new Set(vs.flatMap(k=>PRE[k]))];L.forEach(nuevoV);TODO.lista=L;TODO.peso=L.reduce((a,n)=>a+(PESO[n]||3),0)*1e6;TODO.total=vs.length;
  for(const[n,e]of[['salida',3],[calleN(),calleN()==='calle_v'?1:2],['copia',1]])crudo(n,e);
@@ -319,7 +319,7 @@ function vigilaMovil(dt){if(dt>.25)return;cuT.push(dt);if(cuT.length<50)return;c
  if(sentido===1){sentido=0;if(m>previo*.92){ponNiv(niv-1);fijo=true;return}}
  else if(sentido===-1){sentido=0;if(m>.0195)ponNiv(niv+1);fijo=true;return}
  if(m>.0215){if(niv<NIV.length-1){previo=m;sentido=1;ponNiv(niv+1)}}else if(m<.0182&&niv>0&&TODO.listos){sentido=-1;ponNiv(niv-1)}}
-if(!chico){RW=1920;RH=1080}let lentasH=0,cuadrosH=0;   // en ordenador se pinta a 1080p; si el equipo no llega, baja a 720p
+RW=1920;RH=1080;let lentasH=0,cuadrosH=0;   // se pinta a 1080p; si el equipo no llega, baja a 720p
 function vigila(dt){if(RW>1280&&!document.hidden&&mixv>=1){cuadrosH++;if(dt>.034)lentasH++;if(cuadrosH>=90){if(lentasH>50){RW=1280;RH=720}lentasH=cuadrosH=0}}if(act!=='calle'||mixv<1||calleN()!=='calle_v'||!vids.calle_v||vids.calle_v.last<0||document.hidden){cuT=[];return}vigilaMovil(dt)}
 function dibuja(n){if(n==='calle'&&calleN()==='calle_v'){const d=fb('s_calle',Math.round(1080*escC/8)*8,Math.round(1920*escC/8)*8),h=V.calle(d);if(!h&&!d.hecho){const f=foto(n);if(f){pasa('copia',[f],d);d.hecho=true}}if(h&&n===act)efectos(d);d.hecho=h||d.hecho;return d}
  const v=n==='paella'&&H>W?[Math.round(Math.min(W,720)/2)*2,Math.round(Math.min(W,720)*H/W/2)*2]:[RW,RH];const d=fb('s_'+n,v[0],v[1]);const ve=W/H/(v[0]/v[1])*zoom(n)/1.05+.14;franja=n!=='calle'&&n!=='paella'&&H>W&&ve<.9?ve:0;let h;try{h=V[n](d)}finally{franja=0}if(!h&&!d.hecho){const f=foto(n);if(f){pasa('copia',[f],d);d.hecho=true}}if(h&&n===act)efectos(d);d.hecho=h||d.hecho;return d}
