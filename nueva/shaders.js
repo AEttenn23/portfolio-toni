@@ -1,79 +1,53 @@
 // Shaders de fiesta_portable (TouchDesigner). Solo cambia de donde leen cada capa.
 const SH={
 calle:`
-// Calle en una sola pasada. Los videos calle_post_* ya llevan horneado: velo, bloom, destello, curva y dispersion
-// de lente, desenfoque del agua, vineta y negro del agua. En directo queda lo que depende de la musica:
-// mezclar luces, color final (AgX) y grano.
-// 0 lat_cerca(r I02, g I01+D01, b D02, a I00) 1 lat_lejos(r L03+04, g L06+07, a D00) 2 drop+central 3 luz fondo+alfa 4 fondo 5 tinte 6 horizonte
-uniform vec4 uRitmo;   // x bombo, y presencia de bombo, z fusas desde el ultimo bombo, w tiempo (s)
-uniform vec4 uNivel;   // x laterales, y drop, z fondo, w exposicion
-uniform vec4 uVista;   // x flip X, y flip Y, z temblor, w horizonte blanco
+// Calle en horizontal, desde los EXR de Blender. calle.mp4 trae cinco tejas:
+// arriba, edificios y agua en color | silueta (1440x810). Abajo, luz ambiente | niebla central | resplandor (960x540).
+uniform vec4 uRitmo;   // x bombo, w tiempo (s)
+uniform vec4 uNivel;   // y luces, z cielo, w exposicion
+uniform vec4 uVista;   // z temblor, w horizonte
 uniform vec4 uPost;    // x grano, y semilla
-const float LATERALES=0.08;   // fuerza general de las luces laterales
 const mat3 AI=mat3(0.842479062253094,0.0423282422610123,0.0423756549057051,0.0784335999999992,0.878468636469772,0.0784336,0.0792237451477643,0.0791661274605434,0.879142973793104);
 const mat3 AO=mat3(1.19687900512017,-0.0528968517574562,-0.0529716355144438,-0.0980208811401368,1.15190312990417,-0.0980434501171241,-0.0990297440797205,-0.0989611768448433,1.15107367264116);
-vec3 lin(vec3 c){ return pow(max(c,0.0),vec3(2.2)); }
 float luz(vec3 c){ return dot(c,vec3(0.2126,0.7152,0.0722)); }
 float h1(float n){ return fract(sin(n)*43758.5453); }
 float vn(float x){ float i=floor(x),f=fract(x); f=f*f*(3.0-2.0*f); return mix(h1(i),h1(i+1.0),f)*2.0-1.0; }
 float fb(float x){ return vn(x)*0.7+vn(x*2.3+11.0)*0.3; }
-float on(float a,float b){ return abs(a-b)<0.5?1.0:0.0; }
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec3 agx(vec3 c){
     c=AI*max(c,0.0); c=clamp((log2(max(c,1e-10))+12.47393)/16.5,0.0,1.0);
     vec3 a=c*c,b=a*a;
     c=15.5*b*a-40.14*b*c+31.96*b-6.868*a*c+0.4298*a+0.1191*c-0.00232;
-    c=pow(max(c,0.0),vec3(1.35)); float l=luz(c);   // Punchy
+    c=pow(max(c,0.0),vec3(1.35)); float l=luz(c);
     return clamp(AO*(l+(c-l)*1.4),0.0,1.0);
 }
-uniform vec3 uTin;
-ATLAS(4,3)
+vec3 T(vec4 r,vec2 u){ return pow(max(texture(sTD2DInputs[0],r.xy+clamp(u,0.003,0.997)*r.zw).rgb,0.0),vec3(2.2)); }
+const vec4 DROP=vec4(0.0,0.4,0.5,0.6),ALFA=vec4(0.5,0.4,0.5,0.6),AMB=vec4(0.0,0.0,0.33333,0.4),NIE=vec4(0.33333,0.0,0.33333,0.4),RES=vec4(0.66667,0.0,0.33333,0.4);
 void main(){
-    vec2 res=uTDOutputInfo.res.zw, scr=vUV.st; float asp=res.x/res.y;
-    float k=uRitmo.x, t=uRitmo.w, pres=smoothstep(0.30,0.55,uRitmo.y);
-    // camara en mano + golpe
+    vec2 res=uTDOutputInfo.res.zw, scr=vUV.st; float asp=res.x/res.y, k=uRitmo.x, t=uRitmo.w, k2=k*k;
     vec3 s=vec3(fb(t*0.9)*0.005,fb(t*0.8+50.0)*0.004,fb(t*0.6+90.0)*0.004)
-          +vec3(fb(t*22.0+200.0),fb(t*24.0+300.0),fb(t*18.0+400.0))*vec3(0.008,0.008,0.006)*k*k;
+          +vec3(fb(t*22.0+200.0),fb(t*24.0+300.0),fb(t*18.0+400.0))*vec3(0.005,0.005,0.004)*k2;
     s*=uVista.z;
     vec2 c=scr-0.5; c.x*=asp; float cs=cos(s.z),sn=sin(s.z); c=mat2(cs,-sn,sn,cs)*c;
-    c/=1.0+uVista.z*(0.03+0.015*k*k); c.x/=asp; vec2 uv=c+0.5+s.xy;
-
-    vec3 col=vec3(0.0);
-    // --- sin bombo: oscuro, laterales en cadena. Frase de 64 fusas (2 compases)
-    if(pres<1.0){
-        float n=mod(floor(uRitmo.z),64.0), f=fract(uRitmo.z);
-        vec4 wc=vec4(0.0), wl=vec4(0.0);
-        if(n<32.0){                       // corcheas sueltas: I00 I02 D00 D02
-            float q=mod(floor(n/4.0),4.0); float e=(mod(n,4.0)+f)/4.0; float g=exp(-e*5.0);
-            wc.x=on(q,0.0)*g; wl.x=on(q,1.0)*g; wc.y=on(q,2.0)*g; wl.y=on(q,3.0)*g;
-        } else if(n<48.0){                // recorrido hasta el fondo, los dos lados
-            float m=n-32.0; float q=mod(floor(m/2.0),4.0); float e=(mod(m,2.0)+f)/2.0; float g=exp(-e*2.5);
-            wc.xy=vec2(on(q,0.0)*g); wc.zw=vec2(on(q,1.0)*g); wl.z=on(q,2.0)*g*1.6; wl.w=on(q,3.0)*g*2.0;
-        } else {                          // strobe 00-01-02
-            float q=mod(floor((n-48.0)/2.0),3.0); float g=exp(-(mod(n,2.0)+f)*1.2);   // en la web, mas lento que el strobe original
-            wc.xy=vec2(on(q,0.0)*g); wc.zw=vec2(on(q,1.0)*g); wl.xy=vec2(on(q,2.0)*g);
-        }
-        vec4 C=pow(vec4(G(0,uv),G(1,uv),G(2,uv),G(3,uv)),vec4(2.2))*0.6, L=pow(vec4(G(4,uv),G(5,uv),0.0,G(6,uv)),vec4(2.2))*0.6;
-        col=vec3(C.a*wc.x+L.a*wc.y+C.g*wc.z+C.r*wl.x+C.b*wl.y+L.r*wl.z+L.g*wl.w)*uNivel.x*LATERALES*(1.0-pres);
-    }
-    // --- con bombo: claro, late con cada golpe, con el horizonte blanco siempre encendido
-    if(pres>0.0){
-        vec4 D=vec4(Q(7,uv),G(8,uv)), F=vec4(Q(9,uv),G(10,uv)), Z=vec4(lin(Q(11,uv)),1.0);
-        vec3 fondo=lin(texture(sTD2DInputs[1],mix(uv,1.0-uv,uVista.xy)).rgb), tin=uTin;
-        vec3 cla=(lin(D.rgb)*2.6*(0.12+0.75*k*k)+vec3(pow(D.a,2.2)*32.0*(0.010+0.095*k*k))
-                +lin(F.rgb)*0.8*tin*(0.25+1.5*k*k))*uNivel.y
-                +fondo*(1.0-F.a)*(0.35+0.65*k)*uNivel.z
-                +Z.rgb*pow(Z.a,2.2)*9.0*(1.0+0.3*k*k)*uVista.w*min(uNivel.z,1.0);
-        col+=cla*pres;
-    }
-    col*=uNivel.w;
-    // azul del vertical y agua casi neutra
-    float ex=max(col.b-max(col.r,col.g),0.0); col+=ex*vec3(-0.01,0.10,-0.30);
-    float l=luz(col);
-    col=max(mix(vec3(l)*vec3(0.97,0.98,1.10),col,0.25+0.75*smoothstep(0.30,0.38,scr.y)),0.0);
-    col=agx(col*0.70);
-    col=mix(col,vec3(1.0),0.95*pres*smoothstep(0.50,0.93,dot(col,vec3(0.333)))*smoothstep(0.78,0.40,scr.y));   // el blanco llega a blanco
-    col+=(hash(floor(scr*res)+uPost.y*vec2(5.0,7.0))-0.5)*uPost.x*(0.25+0.75*smoothstep(0.0,0.2,dot(col,vec3(0.333))));
+    c/=1.0+uVista.z*(0.03+0.015*k2); c.x/=asp; vec2 uv=c+0.5+s.xy;
+    // edificios, con un punto de nitidez para llegar limpios a 1080
+    vec2 e=vec2(0.8/1440.0,0.8/810.0); vec3 d=T(DROP,uv);
+    vec3 m=(T(DROP,uv+vec2(e.x,0.0))+T(DROP,uv-vec2(e.x,0.0))+T(DROP,uv+vec2(0.0,e.y))+T(DROP,uv-vec2(0.0,e.y)))*0.25;
+    d=clamp(d+(d-m)*0.9,min(d,m)*0.6,max(d,m)*1.5)*2.0;
+    float a=pow(T(ALFA,uv).g,1.0/2.2), amb=luz(T(AMB,uv))*0.8, nie=T(NIE,uv).g*16.0, re=T(RES,uv).g*8.0;
+    vec3 cielo=pow(max(texture(sTD2DInputs[1],uv).rgb,0.0),vec3(2.2));
+    float L=uNivel.y;
+    vec3 col=d*2.3*(0.22+0.90*k2)*L
+        +amb*vec3(0.55,0.75,1.35)*0.36*(0.12+0.88*k2)*L
+        +(nie*vec3(0.78,0.91,1.14)*(0.055+0.100*k2)+nie*nie*vec3(0.90,0.96,1.04)*(0.004+0.022*k2))*L*(0.4+0.6*uVista.w)
+        +(1.0-a)*(cielo*1.5*(0.45+0.60*k)+nie*vec3(0.25,0.45,1.0)*0.09)*uNivel.z
+        +re*vec3(0.85,0.93,1.06)*(0.13+0.20*k2)*uVista.w;
+    // el agua, azul noche y cada vez mas negra hacia la camara
+    float ag=1.0-smoothstep(0.355,0.42,uv.y); float l=luz(col);
+    col=mix(col,l*vec3(0.62,0.80,1.35)*0.75+col*0.15,ag)*mix(1.0,mix(0.16,1.0,smoothstep(0.02,0.36,uv.y)),ag);
+    vec2 v=vec2(scr.x*2.0-1.0,(scr.y-0.42)*1.25); col*=1.0-0.62*smoothstep(0.50,1.25,length(v));
+    col=agx(col*0.70*uNivel.w);
+    col+=(hash(floor(scr*res)+uPost.y*vec2(5.0,7.0))-0.5)*uPost.x*(0.35+0.65*smoothstep(0.0,0.2,luz(col)));
     fragColor=TDOutputSwizzle(vec4(col,1.0));
 }`,
 loops_luces:`

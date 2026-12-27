@@ -153,13 +153,13 @@ let libresV=false;function desbloquea(){if(libresV||!Object.values(bote).some(e=
 // Para entrar se usa una version ligera de la calle (1 MB); en ordenador, la buena baja al final y la releva sin corte; en movil se queda esta, que es la que mueve con soltura
 const red=navigator.connection||{},floja=red.saveData||red.downlink<2||/[23]g/.test(red.effectiveType||'');   // solo con mala red el ordenador entra con la ligera
 const LIGERO=chico?{calle:'_l',calle_v:'_h',cielo:'_m'}:floja?{calle:'_l',cielo:'_m'}:{};
-async function mejora(n){const o=vids[n];if(!o||!o.v||n==='cielo'&&chico)return;try{const q=await fetch('media/'+n+'.mp4'+(n==='calle_v'?'?v=6':''));if(!q.ok)return;const b=await q.blob(),a=o.v;delete bote[n];const e=nuevoV(n);bote[n]=a;
+async function mejora(n){const o=vids[n];if(!o||!o.v||n==='cielo'&&chico)return;try{const q=await fetch('media/'+n+'.mp4'+(n==='calle_v'?'?v=6':'?v=42'));if(!q.ok)return;const b=await q.blob(),a=o.v;delete bote[n];const e=nuevoV(n);bote[n]=a;
   const fuera=()=>{e.removeAttribute('src');e.load();e.remove()};e.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));e.load();e.play().catch(()=>{});
   for(let k=0;k<100&&e.readyState<2;k++)await espera(50);if(e.readyState<2||a.frenado)return fuera();
   e.currentTime=a.currentTime%e.duration;await espera(60);for(let k=0;k<100&&(e.seeking||e.readyState<2);k++)await espera(20);if(e.seeking||a.frenado)return fuera();
   e.playbackRate=a.playbackRate;o.v=bote[n]=e;o.buena=true;a.pause();a.removeAttribute('src');a.load();a.remove()}catch(x){}}
 function video(n){if(vids[n])return vids[n];const o=vids[n]={n,x:tex(),v:null,last:-1,uso:0};
- o.pr=(async()=>{const url='media/'+n+(LIGERO[n]||'')+'.mp4',v=nuevoV(n);let src=url;
+ o.pr=(async()=>{const url='media/'+n+(LIGERO[n]||'')+'.mp4'+(/_v$/.test(n)?'':'?v=42'),v=nuevoV(n);let src=url;
   try{const r=await fetch(url);if(r.ok){const l=r.body.getReader(),p=[];o.tot=+r.headers.get('Content-Length')||0;for(;;){const{done,value}=await l.read();if(done)break;p.push(value);o.rec=(o.rec||0)+value.length}src=URL.createObjectURL(new Blob(p,{type:'video/mp4'}))}}catch(e){}
   v.src=src;await new Promise(r=>{v.onloadeddata=r;v.onerror=r;setTimeout(r,1800);v.load();if(n.startsWith('calle'))pon(v)});o.v=v})();return o}
 // Usa un video este cuadro: lo mantiene en marcha y enganchado al ritmo (tiempos por vuelta; 0 = velocidad normal)
@@ -240,8 +240,8 @@ const difumina=(src,n,sig)=>{const a=fb(n+'1',320,180,true),b=fb(n,320,180,true)
 function camara(){if(quieto)return[0,0,0,0];const c=M.camara,t=t0,g=calle.k**2,x=tilt.x*2.6+c*(Math.sin(t*1.1)*.06+Math.sin(t*47)*.02*g);return[x,-tilt.y*.30+c*(Math.cos(t*.9)*.02+Math.cos(t*53)*.012*g),c*.22*g,tilt.x*.05]}
 const V={
  calle(dst){const cn=calleN();if(cn==='calle_v'){const a=usa(cn,10);if(!listo(a))return false;const u={uK:[calle.k,t0%600,0,0],uN:[M.luces,M.cielo,M.blanco,0],uCam:camara()};pasa('calle_v',[a.x],dst,u);ciudad(dst,a.x,u);return true}
-  const a=usa(cn),c=usa('cielo');if(!listo(a))return false;if(listo(c)&&cuadro%15===0)tinte(c.v);
-  pasa('calle',[a.x,c.x],dst,{uRitmo:[Math.max(calle.k,.14),Math.max(calle.pres,.6),calle.fus,t0%600],uNivel:[6*M.luces,M.luces,M.cielo,1],uVista:[0,0,quieto?0:M.camara,M.blanco],uPost:[.05,cuadro%997,0,0],uTin:tin});return true},
+  const a=usa(cn),c=usa('cielo');if(!listo(a))return false;
+  pasa('calle',[a.x,c.x],dst,{uRitmo:[Math.max(calle.k,.14),Math.max(calle.pres,.6),calle.fus,t0%600],uNivel:[6*M.luces,M.luces,M.cielo,1],uVista:[0,0,quieto?0:M.camara,M.blanco],uPost:[.028,cuadro%997,0,0]});return true},
  videos(dst,m){const an=loop_('x')==='x'?1:.45,[na,ta]=LOOPS[m.act],[nb,tb]=LOOPS[m.prox],A=usa(loop_(na),ta),B=usa(loop_(nb),tb);if(!listo(A))return false;
   const u={uAn:an,uRitmo:[R.bombo,quieto||!listo(B)?0:R.hihat,presL,cuadro%991],uClip:[0,1,0,0],uLuz:[M.vluz,M.vhat,quieto?.8:REPOSO,1]};
   const l=fb('l',RW,RH,true),e=[A.x,B.x];pasa('loops_luces',e,l,u);const b=pasa('loops_brillos',e,fb('b',320,180,true),u),bb=difumina(difumina(b,'bc',3),'bb',9.1),d=pasa('destello',[b],fb('d',320,180,true));
@@ -296,7 +296,7 @@ async function precarga(v){for(const k of[v,orden[orden.indexOf(v)+1]])for(const
 // Orden de descarga: primero la calle, sola, y se entra en cuanto esta; los demas bajan despues de tres en tres, en el orden en que salen al deslizar.
 // De cada uno se deja subido el primer cuadro y dibujado una vez, para que aparezca al momento
 const TODO={hecho:0,total:1,listos:false,peso:0,rec:0};
-const PESO={calle:LIGERO.calle?1.03:8.4,calle_v:2.3,cielo:LIGERO.cielo?.15:1.2,neon:6.7,negativo:3,plano:.44,playa:3.7,sombra:2.3,grito:.62,barras:4.8,cara:3.5,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
+const PESO={calle:LIGERO.calle?1.24:6.96,calle_v:2.3,cielo:LIGERO.cielo?.15:1.2,neon:10.33,negativo:5.28,plano:1.52,playa:6.49,sombra:2.3,grito:1.27,barras:4.8,cara:6.31,neon_v:3.3,negativo_v:.8,plano_v:.23,playa_v:1.3,sombra_v:.93,grito_v:.31,barras_v:1.6,cara_v:1.7,paella_v:4.8,webi:4.7,webi_v:2.5};
 async function compilado(){if(!paral)return;for(let q=0;q<200&&ok;q++){if(Object.values(crudos).every(c=>gl.getProgramParameter(c.p,paral.COMPLETION_STATUS_KHR)))return;await espera(50)}}
 async function cargaTodo(){const c=navigator.connection,poco=c&&(c.saveData||/2g/.test(c.effectiveType||'')),vs=poco?['calle']:['calle','vasca','vasca2','paella','webi'],L=[...new Set(vs.flatMap(k=>PRE[k]))];L.forEach(nuevoV);TODO.lista=L;TODO.peso=L.reduce((a,n)=>a+(PESO[n]||3),0)*1e6;TODO.total=vs.length;
  for(const[n,e]of[['salida',3],[calleN(),calleN()==='calle_v'?1:2],['copia',1]])crudo(n,e);
