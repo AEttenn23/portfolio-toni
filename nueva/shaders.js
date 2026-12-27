@@ -7,6 +7,7 @@ uniform vec4 uRitmo;   // x bombo, w tiempo (s)
 uniform vec4 uNivel;   // y luces, z cielo, w exposicion
 uniform vec4 uVista;   // z temblor, w horizonte
 uniform vec4 uPost;    // x grano, y semilla
+uniform vec4 uCam;     // camara: x a los lados, y arriba, z hacia delante, en anchos de media calle
 const mat3 AI=mat3(0.842479062253094,0.0423282422610123,0.0423756549057051,0.0784335999999992,0.878468636469772,0.0784336,0.0792237451477643,0.0791661274605434,0.879142973793104);
 const mat3 AO=mat3(1.19687900512017,-0.0528968517574562,-0.0529716355144438,-0.0980208811401368,1.15190312990417,-0.0980434501171241,-0.0990297440797205,-0.0989611768448433,1.15107367264116);
 float luz(vec3 c){ return dot(c,vec3(0.2126,0.7152,0.0722)); }
@@ -22,6 +23,15 @@ vec3 agx(vec3 c){
     return clamp(AO*(l+(c-l)*1.4),0.0,1.0);
 }
 vec3 T(vec4 r,vec2 u){ return pow(max(texture(sTD2DInputs[0],r.xy+clamp(u,0.003,0.997)*r.zw).rgb,0.0),vec3(2.2)); }
+// La calle como un pasillo en 3D: dos fachadas y el agua. Cada pixel sale de la camara movida, choca con el pasillo y se mira donde caia ese punto en el render.
+// La camara gira lo justo para que los bordes del cuadro no se salgan: el fondo se desplaza, las fachadas se abren o se cierran
+const vec2 FUGA=vec2(0.5,0.385); const float ASP=1.7778;
+vec2 calle3d(vec2 u){
+    vec2 q=(u-FUGA)*vec2(ASP,1.0); q.x-=uCam.x*0.889; q.y-=uCam.y*0.5;
+    float z=clamp((1.0-uCam.x*sign(q.x))/max(abs(q.x),0.03),1.1,34.0);   // el agua lleva el reflejo de las fachadas: se mueve con ellas
+    vec3 P=vec3(uCam.xy+z*q,z+uCam.z); u=P.xy/P.z/vec2(ASP,1.0)+FUGA;
+    return 1.0-abs(1.0-abs(u));   // si algo se sale, espejo
+}
 const vec4 DROP=vec4(0.0,0.4,0.5,0.6),ALFA=vec4(0.5,0.4,0.5,0.6),AMB=vec4(0.0,0.0,0.33333,0.4),NIE=vec4(0.33333,0.0,0.33333,0.4),RES=vec4(0.66667,0.0,0.33333,0.4);
 void main(){
     vec2 res=uTDOutputInfo.res.zw, scr=vUV.st; float asp=res.x/res.y, k=uRitmo.x, t=uRitmo.w, k2=k*k;
@@ -29,25 +39,26 @@ void main(){
           +vec3(fb(t*22.0+200.0),fb(t*24.0+300.0),fb(t*18.0+400.0))*vec3(0.005,0.005,0.004)*k2;
     s*=uVista.z;
     vec2 c=scr-0.5; c.x*=asp; float cs=cos(s.z),sn=sin(s.z); c=mat2(cs,-sn,sn,cs)*c;
-    c/=1.0+uVista.z*(0.03+0.015*k2); c.x/=asp; vec2 uv=c+0.5+s.xy;
-    // edificios, con un punto de nitidez para llegar limpios a 1080
-    vec2 e=vec2(0.8/1440.0,0.8/810.0); vec3 d=T(DROP,uv);
+    c/=1.0+uVista.z*(0.03+0.015*k2); c.x/=asp; vec2 uv=calle3d(c+0.5+s.xy);
+    // edificios: un punto de nitidez para llegar limpios a 1080 y la aberracion de la lente, que crece hacia los bordes
+    vec2 e=vec2(0.8/1440.0,0.8/810.0),ce=(uv-vec2(0.5,0.4))*0.006; vec3 d=T(DROP,uv);
     vec3 m=(T(DROP,uv+vec2(e.x,0.0))+T(DROP,uv-vec2(e.x,0.0))+T(DROP,uv+vec2(0.0,e.y))+T(DROP,uv-vec2(0.0,e.y)))*0.25;
-    d=clamp(d+(d-m)*0.9,min(d,m)*0.6,max(d,m)*1.5)*2.0;
+    d=clamp(d+(d-m)*0.9,min(d,m)*0.6,max(d,m)*1.5); d=vec3(T(DROP,uv-ce).r,d.g,T(DROP,uv+ce).b)*2.0;
+    float ld=luz(d); d*=ld/(ld+0.022);
     float a=pow(T(ALFA,uv).g,1.0/2.2), amb=luz(T(AMB,uv))*0.8, nie=T(NIE,uv).g*16.0, re=T(RES,uv).g*8.0;
-    vec3 cielo=pow(max(texture(sTD2DInputs[1],uv).rgb,0.0),vec3(2.2));
-    float L=uNivel.y;
-    vec3 col=d*2.3*(0.22+0.90*k2)*L
-        +amb*vec3(0.55,0.75,1.35)*0.36*(0.12+0.88*k2)*L
-        +(nie*vec3(0.78,0.91,1.14)*(0.055+0.100*k2)+nie*nie*vec3(0.90,0.96,1.04)*(0.004+0.022*k2))*L*(0.4+0.6*uVista.w)
-        +(1.0-a)*(cielo*1.5*(0.45+0.60*k)+nie*vec3(0.25,0.45,1.0)*0.09)*uNivel.z
-        +re*vec3(0.85,0.93,1.06)*(0.13+0.20*k2)*uVista.w;
-    // el agua, azul noche y cada vez mas negra hacia la camara
-    float ag=1.0-smoothstep(0.355,0.42,uv.y); float l=luz(col);
-    col=mix(col,l*vec3(0.62,0.80,1.35)*0.75+col*0.15,ag)*mix(1.0,mix(0.16,1.0,smoothstep(0.02,0.36,uv.y)),ag);
-    vec2 v=vec2(scr.x*2.0-1.0,(scr.y-0.42)*1.25); col*=1.0-0.62*smoothstep(0.50,1.25,length(v));
-    col=agx(col*0.70*uNivel.w);
-    col+=(hash(floor(scr*res)+uPost.y*vec2(5.0,7.0))-0.5)*uPost.x*(0.35+0.65*smoothstep(0.0,0.2,luz(col)));
+    vec3 ci=pow(max(texture(sTD2DInputs[1],1.0-abs(1.0-abs(vec2(0.5+(uv.x-0.5)*1.9,0.50+(uv.y-0.385)*0.80)))).rgb,0.0),vec3(2.2));
+    vec3 cielo=vec3(ci.b*0.045,ci.b*0.20+ci.g*0.5,ci.b*0.80);
+    // la luz viene del fondo de la calle: lo cercano se queda casi en negro
+    float q=length(vec2((uv.x-0.5)*1.78,(uv.y-0.385)*1.25)), lej=1.0-0.88*smoothstep(0.10,1.05,q), alt=1.0-smoothstep(0.50,1.12,uv.y), L=uNivel.y;
+    vec3 col=d*(0.85+2.6*k2)*(0.45+0.55*lej)*L
+        +amb*vec3(0.78,0.86,1.12)*(0.075+0.12*k2)*(0.35+0.65*lej)*L
+        +pow(nie,1.35)*vec3(0.92,0.96,1.05)*(0.012+0.028*k2)*lej*L*(0.4+0.6*uVista.w)
+        +(1.0-a)*(cielo*(0.60+0.55*k)*(0.35+0.65*alt)*(1.0-0.8*smoothstep(0.24,0.46,abs(uv.x-0.5)))+nie*vec3(0.62,0.74,1.0)*0.021*alt)*uNivel.z
+        +re*vec3(0.95,0.97,1.0)*(0.050+0.15*k2)*uVista.w;
+    // agua: casi negra, con el reflejo del fondo
+    float ag=1.0-smoothstep(0.355,0.40,uv.y); col=mix(col,luz(col)*vec3(0.90,0.95,1.12)*(0.02+1.23*pow(smoothstep(0.04,0.375,uv.y),1.5)),ag);
+    col=agx(col*0.80*uNivel.w); col=mix(col,col*col*(3.0-2.0*col),0.45);
+    col+=(hash(floor(scr*res)+uPost.y*vec2(5.0,7.0))-0.5)*uPost.x;
     fragColor=TDOutputSwizzle(vec4(col,1.0));
 }`,
 loops_luces:`
